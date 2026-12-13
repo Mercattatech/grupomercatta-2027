@@ -95,6 +95,15 @@ app.get("/make-server-176c04f1/health", (c) => {
   return c.json({ status: "ok" });
 });
 
+// Test endpoint for blog generate
+app.get("/make-server-176c04f1/blog/test", (c) => {
+  return c.json({ 
+    status: "ok",
+    message: "Blog generate endpoint is accessible",
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Upload image endpoint
 app.post("/make-server-176c04f1/upload-image", async (c) => {
   try {
@@ -408,17 +417,28 @@ app.post("/make-server-176c04f1/clients/reorder", async (c) => {
 
 // Generate article with AI
 app.post("/make-server-176c04f1/blog/generate", async (c) => {
+  console.log('[Blog Generate] Request received');
+  
   try {
-    const { theme } = await c.req.json();
+    const body = await c.req.json();
+    console.log('[Blog Generate] Request body:', body);
+    
+    const { theme } = body;
     
     if (!theme) {
+      console.log('[Blog Generate] Missing theme parameter');
       return c.json({ error: 'Theme is required' }, 400);
     }
 
+    console.log('[Blog Generate] Theme selected:', theme);
+
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
     if (!OPENAI_API_KEY) {
+      console.log('[Blog Generate] OPENAI_API_KEY not configured');
       return c.json({ error: 'OPENAI_API_KEY not configured' }, 500);
     }
+
+    console.log('[Blog Generate] OpenAI API key found');
 
     // Theme definitions
     const ARTICLE_THEMES: any = {
@@ -466,6 +486,7 @@ app.post("/make-server-176c04f1/blog/generate", async (c) => {
 
     const selectedTheme = ARTICLE_THEMES[theme];
     if (!selectedTheme) {
+      console.log('[Blog Generate] Invalid theme');
       return c.json({ error: 'Invalid theme' }, 400);
     }
 
