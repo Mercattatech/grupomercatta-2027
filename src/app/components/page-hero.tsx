@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import '../../styles/phone-input.css';
@@ -27,6 +28,7 @@ export function PageHero({
   badge,
   showContactForm = false
 }: PageHeroProps) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nome: '',
     empresa: '',
@@ -60,17 +62,11 @@ export function PageHero({
 
       if (response.ok) {
         setSuccess(true);
-        setFormData({
-          nome: '',
-          empresa: '',
-          site: '',
-          cnpj: '',
-          expectativa: '',
-          telefone: ''
-        });
         
-        // Resetar mensagem de sucesso após 5s
-        setTimeout(() => setSuccess(false), 5000);
+        // Redirecionar para página de obrigado após 1.5 segundos
+        setTimeout(() => {
+          navigate('/obrigado');
+        }, 1500);
       } else {
         throw new Error('Erro ao enviar formulário');
       }
@@ -219,7 +215,7 @@ export function PageHero({
                   </label>
                   <input
                     id="site"
-                    type="url"
+                    type="text"
                     value={formData.site}
                     onChange={(e) => setFormData({ ...formData, site: e.target.value })}
                     className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"

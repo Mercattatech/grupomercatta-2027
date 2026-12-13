@@ -48,6 +48,24 @@ export function ThankYouPage() {
       title: 'Consultoria Estratégica',
       description: 'Planejamento e execução de estratégias digitais',
       color: 'from-indigo-500 to-indigo-600'
+    },
+    {
+      icon: Award,
+      title: 'SEO & Conteúdo',
+      description: 'Posicionamento orgânico e produção de conteúdo estratégico',
+      color: 'from-cyan-500 to-cyan-600'
+    },
+    {
+      icon: Calendar,
+      title: 'Eventos e Workshops',
+      description: 'Treinamentos corporativos e eventos online gratuitos',
+      color: 'from-pink-500 to-pink-600'
+    },
+    {
+      icon: Play,
+      title: 'Social Media',
+      description: 'Gestão completa de redes sociais e criação de conteúdo',
+      color: 'from-yellow-500 to-yellow-600'
     }
   ];
 
