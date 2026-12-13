@@ -121,8 +121,6 @@ export function MercattaOneSection() {
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-8 border border-white/20">
                 <div className="text-center">
-                  <div className="text-white/90 mb-2">A partir de</div>
-                  <div className="text-white mb-4">R$ 497/mês</div>
                   <div className="text-white/80 mb-6">
                     Teste grátis por 14 dias. Sem cartão de crédito.
                   </div>
