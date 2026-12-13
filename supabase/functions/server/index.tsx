@@ -1420,16 +1420,32 @@ app.post("/make-server-176c04f1/auth/confirm-reset", auth.confirmReset);
 // ============ USER MANAGEMENT (PROTECTED) ============
 
 // List all users
-app.get("/make-server-176c04f1/users", auth.requireAuth, auth.listUsers);
+app.get("/make-server-176c04f1/users", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return auth.listUsers(c);
+});
 
 // Create new user
-app.post("/make-server-176c04f1/users", auth.requireAuth, auth.createUser);
+app.post("/make-server-176c04f1/users", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return auth.createUser(c);
+});
 
 // Delete user
-app.delete("/make-server-176c04f1/users/:email", auth.requireAuth, auth.deleteUser);
+app.delete("/make-server-176c04f1/users/:email", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return auth.deleteUser(c);
+});
 
 // Admin reset user password
-app.post("/make-server-176c04f1/users/reset-password", auth.requireAuth, auth.adminResetPassword);
+app.post("/make-server-176c04f1/users/reset-password", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return auth.adminResetPassword(c);
+});
 
 // ============ LEADS ENDPOINTS ============
 
@@ -1437,19 +1453,39 @@ app.post("/make-server-176c04f1/users/reset-password", auth.requireAuth, auth.ad
 app.post("/make-server-176c04f1/leads", leads.createLead);
 
 // Get all leads (protected)
-app.get("/make-server-176c04f1/leads", auth.requireAuth, leads.getLeads);
+app.get("/make-server-176c04f1/leads", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.getLeads(c);
+});
 
 // Get single lead (protected)
-app.get("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.getLead);
+app.get("/make-server-176c04f1/leads/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.getLead(c);
+});
 
 // Update lead (protected)
-app.put("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.updateLead);
+app.put("/make-server-176c04f1/leads/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.updateLead(c);
+});
 
 // Delete lead (protected)
-app.delete("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.deleteLead);
+app.delete("/make-server-176c04f1/leads/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.deleteLead(c);
+});
 
 // Send lead(s) to webhook (protected)
-app.post("/make-server-176c04f1/leads/send-webhook", auth.requireAuth, leads.sendToWebhook);
+app.post("/make-server-176c04f1/leads/send-webhook", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.sendToWebhook(c);
+});
 
 // ============ ANALYTICS ENDPOINTS ============
 
@@ -1457,6 +1493,10 @@ app.post("/make-server-176c04f1/leads/send-webhook", auth.requireAuth, leads.sen
 app.post("/make-server-176c04f1/analytics/track", leads.trackEvent);
 
 // Get analytics (protected)
-app.get("/make-server-176c04f1/analytics/stats", auth.requireAuth, leads.getAnalytics);
+app.get("/make-server-176c04f1/analytics/stats", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return leads.getAnalytics(c);
+});
 
 Deno.serve(app.fetch);
