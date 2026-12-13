@@ -79,7 +79,7 @@ export function EventosSection() {
     try {
       console.log('Enviando dados para webhook:', formData);
       
-      const response = await fetch('https://n8neditor.mercattatech.com.br/webhook-test/33b83177-b68a-471b-a069-0e256c6cb1ba', {
+      const response = await fetch('https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba', {
         method: 'POST',
         mode: 'no-cors',
         headers: {
