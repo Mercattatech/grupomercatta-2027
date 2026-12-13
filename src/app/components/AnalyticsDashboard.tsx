@@ -4,6 +4,7 @@ import {
   Calendar, BarChart3, PieChart, ArrowUp, ArrowDown
 } from 'lucide-react';
 import { projectId } from '../utils/supabase/info';
+import { getAuthHeaders } from '../utils/apiHeaders';
 
 interface AnalyticsStats {
   totalVisits: number;
@@ -33,10 +34,20 @@ export function AnalyticsDashboard() {
       const token = localStorage.getItem('admin_token');
       console.log('📈 Fetching analytics with token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
       
-      const response = await fetch(`${API_URL}/analytics/stats`, {
+      window.__ADD_DEBUG_LOG__?.(({
+        type: 'request',
+        method: 'GET',
+        url: `${API_URL}/analytics/stats`,
         headers: {
-          'X-Auth-Token': token
-        }
+          'Authorization': 'Bearer (anon_key)...',
+          'apikey': '(anon_key)...',
+          'X-Auth-Token': token?.substring(0, 30) + '...'
+        },
+        message: 'Fetching analytics stats'
+      }));
+      
+      const response = await fetch(`${API_URL}/analytics/stats`, {
+        headers: getAuthHeaders(token)
       });
 
       console.log('📈 Analytics response status:', response.status);
@@ -44,14 +55,39 @@ export function AnalyticsDashboard() {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('📈 Analytics error response:', errorText);
+        
+        window.__ADD_DEBUG_LOG__?.(({
+          type: 'error',
+          method: 'GET',
+          url: `${API_URL}/analytics/stats`,
+          status: response.status,
+          body: { error: errorText },
+          message: `Failed to fetch analytics: ${response.status}`
+        }));
+        
         throw new Error('Erro ao carregar analytics');
       }
 
       const data = await response.json();
       console.log('📈 Analytics data:', data);
+      
+      window.__ADD_DEBUG_LOG__?.(({
+        type: 'response',
+        method: 'GET',
+        url: `${API_URL}/analytics/stats`,
+        status: response.status,
+        body: { statsCount: Object.keys(data.stats || {}).length },
+        message: 'Successfully loaded analytics'
+      }));
+      
       setStats(data.stats);
     } catch (error) {
       console.error('Erro ao buscar analytics:', error);
+      
+      window.__ADD_DEBUG_LOG__?.(({
+        type: 'error',
+        message: `Exception while fetching analytics: ${error instanceof Error ? error.message : 'Unknown error'}`
+      }));
     } finally {
       setLoading(false);
     }

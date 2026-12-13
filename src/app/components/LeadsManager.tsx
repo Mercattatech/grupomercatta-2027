@@ -205,9 +205,7 @@ export function LeadsManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/leads/${id}`, {
         method: 'DELETE',
-        headers: {
-          'X-Auth-Token': token
-        }
+        headers: getAuthHeaders(token)
       });
 
       if (!response.ok) throw new Error('Erro ao deletar');
@@ -227,10 +225,7 @@ export function LeadsManager() {
         // Editar
         const response = await fetch(`${API_URL}/leads/${editingLead.id}`, {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Auth-Token': token
-          },
+          headers: getAuthHeaders(token),
           body: JSON.stringify(leadData)
         });
 

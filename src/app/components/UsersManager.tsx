@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { User, Plus, Trash2, Key, Shield, Mail, CheckCircle, AlertCircle } from 'lucide-react';
 import { projectId } from '../utils/supabase/info';
+import { getAuthHeaders } from '../utils/apiHeaders';
 
 interface AdminUser {
   email: string;
@@ -30,9 +31,7 @@ export function UsersManager() {
     try {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/users`, {
-        headers: {
-          'X-Auth-Token': token
-        }
+        headers: getAuthHeaders(token)
       });
 
       if (!response.ok) throw new Error('Erro ao carregar usuários');
@@ -54,10 +53,7 @@ export function UsersManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/users`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Auth-Token': token
-        },
+        headers: getAuthHeaders(token),
         body: JSON.stringify(formData)
       });
 
@@ -82,10 +78,7 @@ export function UsersManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/users/reset-password`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Auth-Token': token
-        },
+        headers: getAuthHeaders(token),
         body: JSON.stringify({
           email: selectedUser,
           newPassword: resetPassword
@@ -113,9 +106,7 @@ export function UsersManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/users/${encodeURIComponent(email)}`, {
         method: 'DELETE',
-        headers: {
-          'X-Auth-Token': token
-        }
+        headers: getAuthHeaders(token)
       });
 
       if (!response.ok) {
