@@ -14,6 +14,7 @@ interface Event {
   spots: number;
   spotsAvailable: number;
   image?: string;
+  checkoutUrl?: string;
   tags?: string[];
   instructor?: string;
   price?: number;
@@ -27,6 +28,8 @@ export function EventsManager() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string>('');
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -36,7 +39,9 @@ export function EventsManager() {
     type: 'online' as 'online' | 'presencial' | 'híbrido',
     spots: 30,
     instructor: '',
-    price: 0
+    price: 0,
+    image: '',
+    checkoutUrl: ''
   });
 
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
@@ -88,6 +93,7 @@ export function EventsManager() {
       alert(editingEvent ? 'Evento atualizado!' : 'Evento criado!');
       setShowModal(false);
       setEditingEvent(null);
+      setImagePreview('');
       setFormData({
         title: '',
         description: '',
@@ -97,7 +103,9 @@ export function EventsManager() {
         type: 'online',
         spots: 30,
         instructor: '',
-        price: 0
+        price: 0,
+        image: '',
+        checkoutUrl: ''
       });
       fetchEvents();
     } catch (error) {
@@ -108,6 +116,7 @@ export function EventsManager() {
 
   const handleEdit = (event: Event) => {
     setEditingEvent(event);
+    setImagePreview(event.image || '');
     setFormData({
       title: event.title,
       description: event.description,
@@ -117,9 +126,51 @@ export function EventsManager() {
       type: event.type,
       spots: event.spots,
       instructor: event.instructor || '',
-      price: event.price || 0
+      price: event.price || 0,
+      image: event.image || '',
+      checkoutUrl: event.checkoutUrl || ''
     });
     setShowModal(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Show preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    // Upload to server
+    setUploading(true);
+    try {
+      const token = localStorage.getItem('admin_token');
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+
+      const response = await fetch(`${API_URL}/events/upload-image`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formDataUpload
+      });
+
+      if (!response.ok) throw new Error('Erro ao fazer upload');
+
+      const data = await response.json();
+      setFormData({ ...formData, image: data.url });
+      console.log('✅ Upload concluído:', data.url);
+    } catch (error) {
+      console.error('Erro no upload:', error);
+      alert('Erro ao fazer upload da imagem');
+      setImagePreview('');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -167,6 +218,7 @@ export function EventsManager() {
         <button
           onClick={() => {
             setEditingEvent(null);
+            setImagePreview('');
             setFormData({
               title: '',
               description: '',
@@ -176,7 +228,9 @@ export function EventsManager() {
               type: 'online',
               spots: 30,
               instructor: '',
-              price: 0
+              price: 0,
+              image: '',
+              checkoutUrl: ''
             });
             setShowModal(true);
           }}
@@ -449,6 +503,46 @@ export function EventsManager() {
                   </div>
                 </div>
 
+                {/* Upload de Imagem */}
+                <div>
+                  <label className="block text-[#333333] mb-2">
+                    Imagem de Capa * {uploading && '(Fazendo upload...)'}
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={uploading}
+                    className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638]"
+                  />
+                  {imagePreview && (
+                    <div className="mt-3">
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Link de Compra */}
+                <div>
+                  <label className="block text-[#333333] mb-2">
+                    Link de Compra/Inscrição *
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.checkoutUrl}
+                    onChange={(e) =>
+                      setFormData({ ...formData, checkoutUrl: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638]"
+                    placeholder="Ex: https://pay.hotmart.com/..."
+                  />
+                </div>
+
                 <div>
                   <label className="block text-[#333333] mb-2">Instrutor</label>
                   <input
@@ -468,6 +562,7 @@ export function EventsManager() {
                     onClick={() => {
                       setShowModal(false);
                       setEditingEvent(null);
+                      setImagePreview('');
                     }}
                     className="flex-1 px-6 py-3 border-2 border-[#e5e5e5] text-[#666666] rounded-lg hover:bg-[#F5F5F5] transition-colors"
                   >

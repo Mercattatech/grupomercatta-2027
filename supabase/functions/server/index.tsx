@@ -69,6 +69,7 @@ app.use('*', async (c, next) => {
 const BUCKET_NAME = 'make-176c04f1-services';
 const CLIENTS_BUCKET_NAME = 'make-176c04f1-clients';
 const BLOG_BUCKET_NAME = 'make-176c04f1-blog';
+const EVENTS_BUCKET_NAME = 'make-176c04f1-events';
 
 async function initializeStorage() {
   try {
@@ -76,6 +77,7 @@ async function initializeStorage() {
     const bucketExists = buckets?.some(bucket => bucket.name === BUCKET_NAME);
     const clientsBucketExists = buckets?.some(bucket => bucket.name === CLIENTS_BUCKET_NAME);
     const blogBucketExists = buckets?.some(bucket => bucket.name === BLOG_BUCKET_NAME);
+    const eventsBucketExists = buckets?.some(bucket => bucket.name === EVENTS_BUCKET_NAME);
     
     if (!bucketExists) {
       await supabase.storage.createBucket(BUCKET_NAME, {
@@ -108,6 +110,17 @@ async function initializeStorage() {
       console.log(`Storage bucket "${BLOG_BUCKET_NAME}" created successfully`);
     } else {
       console.log(`Storage bucket "${BLOG_BUCKET_NAME}" already exists`);
+    }
+    
+    if (!eventsBucketExists) {
+      await supabase.storage.createBucket(EVENTS_BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: 5242880, // 5MB
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']
+      });
+      console.log(`Storage bucket "${EVENTS_BUCKET_NAME}" created successfully`);
+    } else {
+      console.log(`Storage bucket "${EVENTS_BUCKET_NAME}" already exists`);
     }
   } catch (error) {
     console.error('Error initializing storage:', error);
@@ -1571,6 +1584,56 @@ app.delete("/make-server-176c04f1/events/:id", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
   return events.deleteEvent(c);
+});
+
+// Upload event cover image (protected)
+app.post("/make-server-176c04f1/events/upload-image", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+
+  try {
+    const formData = await c.req.formData();
+    const file = formData.get('file') as File;
+
+    if (!file) {
+      return c.json({ error: 'No file provided' }, 400);
+    }
+
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+    const fileExt = file.name.split('.').pop();
+    const fileName = `event-${timestamp}-${randomString}.${fileExt}`;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    const { error: uploadError } = await supabase.storage
+      .from(EVENTS_BUCKET_NAME)
+      .upload(fileName, uint8Array, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      console.error('Event image upload error:', uploadError);
+      return c.json({ error: `Upload failed: ${uploadError.message}` }, 500);
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from(EVENTS_BUCKET_NAME)
+      .getPublicUrl(fileName);
+
+    console.log('✅ Event image uploaded:', publicUrl);
+
+    return c.json({ 
+      success: true, 
+      url: publicUrl,
+      fileName: fileName
+    });
+  } catch (error) {
+    console.error('Error uploading event image:', error);
+    return c.json({ error: 'Upload failed' }, 500);
+  }
 });
 
 Deno.serve(app.fetch);

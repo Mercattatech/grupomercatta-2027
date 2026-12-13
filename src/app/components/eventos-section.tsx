@@ -56,7 +56,7 @@ export function EventosSection() {
         location: event.location,
         description: event.description,
         imageUrl: event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
-        checkoutUrl: '#contato',
+        checkoutUrl: event.checkoutUrl || '#contato',
         category: 'workshop',
         price: event.price > 0 ? `R$ ${event.price.toFixed(2)}` : 'Gratuito'
       }));

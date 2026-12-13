@@ -14,6 +14,7 @@ export interface Event {
   spots: number;
   spotsAvailable: number;
   image?: string;
+  checkoutUrl?: string;
   tags?: string[];
   instructor?: string;
   price?: number;
@@ -46,6 +47,7 @@ export async function createEvent(c: Context) {
       spots: eventData.spots || 30,
       spotsAvailable: eventData.spotsAvailable || eventData.spots || 30,
       image: eventData.image || '',
+      checkoutUrl: eventData.checkoutUrl || '',
       tags: eventData.tags || [],
       instructor: eventData.instructor || '',
       price: eventData.price || 0,
