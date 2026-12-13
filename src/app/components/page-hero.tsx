@@ -137,13 +137,7 @@ export function PageHero({
               </p>
 
               {primaryCta && (
-                <a
-                  href={primaryCta.href}
-                  className="inline-flex items-center justify-center bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors shadow-xl hover:shadow-2xl"
-                >
-                  {primaryCta.text}
-                  <ArrowRight className="ml-2" size={20} />
-                </a>
+                null
               )}
             </div>
 
@@ -341,7 +335,7 @@ export function PageHero({
         {/* CTAs */}
         {primaryCta && (
           <a
-            href="https://open.spotify.com/show/4UJK4iIppBwKZHrTt9I9kh?si=e3543d1f99694703"
+            href="https://gmlink.mercatta.com.br/mercatta"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors shadow-xl hover:shadow-2xl"
