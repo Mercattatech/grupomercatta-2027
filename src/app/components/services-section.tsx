@@ -1,21 +1,15 @@
-import { 
-  Search, 
-  Target, 
-  Share2, 
-  Globe, 
-  Bot, 
-  Palette,
-  TrendingUp,
-  Mail,
-  ArrowRight,
-  Sparkles,
-  X,
-  Image as ImageIcon
-} from 'lucide-react';
-import { PageHero } from './page-hero';
 import { useState, useEffect } from 'react';
-import { ExponentialService } from './services-cms';
-import { ImageWithFallback } from './figma/ImageWithFallback';
+import { ArrowRight, Check, X, Sparkles, Target, Share2, Search, Globe, Bot, Palette, TrendingUp, Mail } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { PageHero } from './page-hero';
+
+export interface ExponentialService {
+  id?: string;
+  name: string;
+  desc: string;
+  imageUrl?: string;
+}
 
 export function ServicesSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -100,6 +94,9 @@ export function ServicesSection() {
     return `https://source.unsplash.com/1200x720/?${encodeURIComponent(query)}`;
   };
 
+  const navigate = useNavigate();
+  const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
+
   const handleContractClick = (serviceName: string) => {
     setSelectedService(serviceName);
     setIsModalOpen(true);
@@ -118,30 +115,43 @@ export function ServicesSection() {
     setStatusMessage('Enviando...');
 
     const formData = new FormData(e.currentTarget);
+    const name = formData.get('nome') as string;
+    
     const payload = {
-      nome: formData.get('nome'),
+      name: formData.get('nome'),
       email: formData.get('email'),
       whatsapp: formData.get('whatsapp'),
-      empresa: formData.get('empresa'),
-      interesse: formData.get('interesse'),
-      origem: 'site_mercatta_servicos',
-      createdAt: new Date().toISOString()
+      message: `Empresa: ${formData.get('empresa')}`,
+      service: selectedService,
+      source: 'form_service'
     };
 
     try {
-      const response = await fetch('https://n8neditor.mercattatech.com.br/webhook-test/33b83177-b68a-471b-a069-0e256c6cb1ba', {
+      // Enviar para a API de leads
+      const response = await fetch(`${API_URL}/leads`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${publicAnonKey}`
+        },
         body: JSON.stringify(payload)
       });
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Erro ao enviar');
 
-      setStatusMessage('Enviado com sucesso. Em breve entraremos em contato.');
-      setTimeout(() => {
-        handleCloseModal();
-        setIsSubmitting(false);
-      }, 1200);
+      // Enviar também para o webhook N8N
+      await fetch('https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          origem: 'site_mercatta_servicos',
+          createdAt: new Date().toISOString()
+        })
+      });
+
+      // Redirecionar para página de obrigado
+      navigate('/obrigado', { state: { name, service: selectedService } });
     } catch (error) {
       console.error(error);
       setStatusMessage('Falha no envio. Tente novamente ou chame no WhatsApp.');
@@ -389,74 +399,153 @@ export function ServicesSection() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-2xl">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold">Contratar {selectedService}</h3>
-              <button className="text-gray-500 hover:text-gray-700" onClick={handleCloseModal}>
-                <X size={24} />
-              </button>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            {/* Header com Gradiente */}
+            <div className="bg-gradient-to-r from-[#D72638] to-[#B71C1C] p-6 rounded-t-2xl">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="flex items-center gap-2 text-white/90 text-sm mb-2">
+                    <Sparkles size={16} />
+                    <span>FORMULÁRIO DE CONTATO</span>
+                  </div>
+                  <h3 className="text-2xl text-white mb-2">
+                    🚀 Pronto para Acelerar Seus Resultados?
+                  </h3>
+                  <p className="text-white/90 text-sm">
+                    Preencha os dados abaixo e nossa equipe entrará em contato em até 24h para apresentar a melhor solução para seu negócio!
+                  </p>
+                </div>
+                <button 
+                  onClick={handleCloseModal}
+                  className="text-white/80 hover:text-white transition-colors ml-4"
+                >
+                  <X size={24} />
+                </button>
+              </div>
             </div>
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700">Nome</label>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="p-6">
+              {/* Serviço Selecionado - Destaque */}
+              <div className="mb-6 p-4 bg-[#D72638]/5 border-l-4 border-[#D72638] rounded-lg">
+                <label className="block text-xs text-[#666666] mb-1">Serviço de Interesse</label>
+                <p className="text-[#D72638]">{selectedService}</p>
                 <input
-                  type="text"
-                  name="nome"
-                  className="mt-1 p-2 w-full border border-gray-300 rounded-md"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700">E-mail</label>
-                <input
-                  type="email"
-                  name="email"
-                  className="mt-1 p-2 w-full border border-gray-300 rounded-md"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700">WhatsApp</label>
-                <input
-                  type="text"
-                  name="whatsapp"
-                  className="mt-1 p-2 w-full border border-gray-300 rounded-md"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700">Empresa</label>
-                <input
-                  type="text"
-                  name="empresa"
-                  className="mt-1 p-2 w-full border border-gray-300 rounded-md"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700">Interesse</label>
-                <input
-                  type="text"
+                  type="hidden"
                   name="interesse"
-                  className="mt-1 p-2 w-full border border-gray-300 rounded-md"
                   value={selectedService}
-                  readOnly
                 />
               </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="nome" className="block text-sm text-[#333333] mb-2">
+                    Nome Completo *
+                  </label>
+                  <input
+                    id="nome"
+                    type="text"
+                    name="nome"
+                    placeholder="Como podemos te chamar?"
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent text-[#333333] transition-all"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="email" className="block text-sm text-[#333333] mb-2">
+                    E-mail Profissional *
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="seu@email.com"
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent text-[#333333] transition-all"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="whatsapp" className="block text-sm text-[#333333] mb-2">
+                    WhatsApp *
+                  </label>
+                  <input
+                    id="whatsapp"
+                    type="tel"
+                    name="whatsapp"
+                    placeholder="(11) 99999-9999"
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent text-[#333333] transition-all"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="empresa" className="block text-sm text-[#333333] mb-2">
+                    Nome da Empresa *
+                  </label>
+                  <input
+                    id="empresa"
+                    type="text"
+                    name="empresa"
+                    placeholder="Sua empresa"
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent text-[#333333] transition-all"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Benefits */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-[#D72638]/5 to-transparent rounded-lg">
+                <p className="text-sm text-[#666666] mb-3">Ao enviar, você receberá:</p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm text-[#333333]">
+                    <Check size={16} className="text-[#D72638]" />
+                    <span>Análise gratuita do seu negócio</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-[#333333]">
+                    <Check size={16} className="text-[#D72638]" />
+                    <span>Proposta personalizada em 24h</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-[#333333]">
+                    <Check size={16} className="text-[#D72638]" />
+                    <span>Consultoria com especialistas</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Button */}
               <button
                 type="submit"
-                className="bg-[#D72638] text-white px-4 py-2 rounded-md hover:bg-[#B71C1C] transition-colors"
                 disabled={isSubmitting}
+                className="w-full mt-6 bg-gradient-to-r from-[#D72638] to-[#B71C1C] text-white py-4 rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {isSubmitting ? 'Enviando...' : 'Enviar'}
+                {isSubmitting ? (
+                  <>
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Enviando...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Quero Acelerar Meus Resultados</span>
+                    <ArrowRight size={20} />
+                  </>
+                )}
               </button>
+
+              {/* Status Message */}
+              {statusMessage && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-600">{statusMessage}</p>
+                </div>
+              )}
+
+              {/* Privacy Note */}
+              <p className="mt-4 text-xs text-[#999999] text-center">
+                Seus dados estão seguros. Não compartilhamos com terceiros.
+              </p>
             </form>
-            {statusMessage && (
-              <div className="mt-4 text-sm">
-                {statusMessage}
-              </div>
-            )}
           </div>
         </div>
       )}

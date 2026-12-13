@@ -12,6 +12,7 @@ import { Footer } from './components/footer';
 import { ChatBot } from './components/ChatBot';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage } from './pages/LoginPage';
+import { ThankYouPage } from './pages/ThankYouPage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
+        <Route path="/obrigado" element={<ThankYouPage />} />
       </Routes>
     </BrowserRouter>
   );
