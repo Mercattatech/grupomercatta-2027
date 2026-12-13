@@ -2,7 +2,7 @@ import { Context } from "npm:hono";
 import * as kv from "./kv_store.tsx";
 
 const ADMIN_KEY = "admin_user";
-const DEFAULT_PASSWORD = "Mercatta@2026";
+const DEFAULT_PASSWORD = "mercatta2026";
 
 // Hash simples para senha (em produção, use bcrypt ou similar)
 async function hashPassword(password: string): Promise<string> {
