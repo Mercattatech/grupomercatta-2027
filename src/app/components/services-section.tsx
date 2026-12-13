@@ -378,64 +378,7 @@ export function ServicesSection() {
         </div>
 
         {/* Exponential Services Section */}
-        <div className="mt-24 pt-20 border-t border-[#e5e5e5]">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-[#333333] mb-6">
-              Porque geramos resultado para as maiores empresas do mercado
-            </h2>
-            <p className="text-[#666666]">
-              Escolha o serviço ideal e clique em "Contratar agora" para falar com nosso time.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {exponentialServices.map((service, index) => (
-              <div 
-                key={service.id || index}
-                className="bg-white border border-[#e5e5e5] rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 hover:border-[#D72638] flex flex-col"
-              >
-                {/* Image - Proporção 5:3 (1200x720) */}
-                <div className="w-full aspect-[5/3] overflow-hidden bg-gray-100">
-                  <img 
-                    src={service.imageUrl || getFallbackImageUrl(service.name)} 
-                    alt={service.name}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    onError={(e) => {
-                      // Se a imagem falhar ao carregar, mostra um placeholder
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      if (target.parentElement) {
-                        target.parentElement.innerHTML = `
-                          <div class="w-full h-full bg-gradient-to-br from-red-500/10 to-red-500/5 flex items-center justify-center">
-                            <svg class="w-16 h-16 text-red-500/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                          </div>
-                        `;
-                      }
-                    }}
-                  />
-                </div>
-
-                {/* Content */}
-                <div className="p-6 flex flex-col flex-grow">
-                  <h4 className="text-[#333333] mb-3">
-                    {service.name}
-                  </h4>
-                  <p className="text-[#666666] mb-6 text-sm leading-relaxed line-clamp-8 flex-grow">
-                    {service.desc}
-                  </p>
-                  <button 
-                    onClick={() => handleContractClick(service.name)}
-                    className="w-full bg-[#D72638] text-white px-6 py-3 rounded-lg hover:bg-[#B71C1C] transition-colors mt-auto"
-                  >
-                    Contratar agora
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        
       </div>
       </div>
 
