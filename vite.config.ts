@@ -10,6 +10,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  optimizeDeps: {
+    include: ['react-quill'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src/app'),

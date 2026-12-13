@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Navbar } from '../components/navbar';
 import { Footer } from '../components/footer';
 import { LeadsManager } from '../components/LeadsManager';
-import { AnalyticsManager } from '../components/AnalyticsManager';
+import { AnalyticsDashboard as AnalyticsManager } from '../components/AnalyticsDashboard';
 import BlogAdmin from '../admin/blog';
 import EventsAdmin from '../admin/eventos';
 import ServicesAdmin from '../admin/servicos';
