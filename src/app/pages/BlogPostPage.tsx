@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowLeft, Share2 } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { MeetingForm } from '../components/meeting-form';
 
 interface BlogPost {
   id: string;
@@ -234,6 +235,11 @@ export default function BlogPostPage() {
 
           {/* Footer */}
           <div className="mt-12 pt-8 border-t border-[#e5e5e5]">
+            {/* Meeting Form */}
+            <div className="mb-8">
+              <MeetingForm />
+            </div>
+
             <div className="bg-[#F5F5F5] rounded-lg p-6">
               <h3 className="text-[#333333] mb-3">Gostou deste artigo?</h3>
               <p className="text-[#666666] mb-4">
