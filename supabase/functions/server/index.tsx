@@ -1586,37 +1586,45 @@ app.post("/make-server-176c04f1/auth/setup", async (c) => {
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
     
-    // Criar/sobrescrever admin
-    await kv.set(`user_${email}`, {
-      email: email,
-      password: hashedPassword,
-      role: "admin",
-      createdAt: new Date().toISOString()
-    });
-    
-    console.log(`✅ Setup: Admin created successfully`);
-    
-    // Gerar token de sessão
-    const token = await crypto.subtle.digest("SHA-256", encoder.encode(`${email}${Date.now()}`));
-    const tokenHex = Array.from(new Uint8Array(token))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    
-    // Salvar sessão
-    await kv.set(`session_${tokenHex}`, {
-      email,
-      createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24h
-    });
-    
-    console.log(`✅ Setup: Session created, returning token`);
-    
-    return c.json({ 
-      success: true, 
-      token: tokenHex,
-      email: email,
-      message: "Administrador criado e autenticado com sucesso"
-    });
+    // Criar/sobrescrever admin - com tratamento de erro
+    try {
+      await kv.set(`user_${email}`, {
+        email: email,
+        password: hashedPassword,
+        role: "admin",
+        createdAt: new Date().toISOString()
+      });
+      
+      console.log(`✅ Setup: Admin created successfully`);
+      
+      // Gerar token de sessão
+      const token = await crypto.subtle.digest("SHA-256", encoder.encode(`${email}${Date.now()}`));
+      const tokenHex = Array.from(new Uint8Array(token))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+      
+      // Salvar sessão
+      await kv.set(`session_${tokenHex}`, {
+        email,
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24h
+      });
+      
+      console.log(`✅ Setup: Session created, returning token`);
+      
+      return c.json({ 
+        success: true, 
+        token: tokenHex,
+        email: email,
+        message: "Administrador criado e autenticado com sucesso"
+      });
+    } catch (kvError) {
+      console.error("❌ KV Store error during setup:", kvError);
+      return c.json({ 
+        error: "Erro ao configurar banco de dados. A tabela KV Store pode não estar disponível ainda.",
+        details: kvError.message
+      }, 503);
+    }
   } catch (error) {
     console.error("❌ Setup error:", error);
     return c.json({ error: error.message }, 500);

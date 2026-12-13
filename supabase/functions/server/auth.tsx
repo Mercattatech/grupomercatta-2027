@@ -42,6 +42,8 @@ export async function initializeAdmin() {
     }
   } catch (error) {
     console.error("❌ Erro ao inicializar admin:", error);
+    // Não lançar erro - apenas logar e continuar
+    // A tabela pode não existir ainda, será criada quando necessário
   }
 }
 

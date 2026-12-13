@@ -216,8 +216,14 @@ export async function trackEvent(c: Context) {
       referer: c.req.header('referer')
     };
 
-    // Salvar evento
-    await kv.set(`${ANALYTICS_PREFIX}${event.id}`, event);
+    // Salvar evento - com tratamento de erro
+    try {
+      await kv.set(`${ANALYTICS_PREFIX}${event.id}`, event);
+      console.log(`✅ Evento registrado: ${event.type} em ${event.page}`);
+    } catch (kvError) {
+      console.error('❌ Erro ao registrar evento no KV store:', kvError);
+      // Continuar mesmo se falhar - não bloquear a aplicação
+    }
 
     return c.json({ success: true });
   } catch (error) {
