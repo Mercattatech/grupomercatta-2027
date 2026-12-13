@@ -169,13 +169,23 @@ export async function deleteEvent(c: Context) {
 // Endpoint público - apenas eventos ativos e futuros
 export async function getPublicEvents(c: Context) {
   try {
+    console.log('🌐 [PUBLIC] Buscando eventos públicos...');
+    
     const events = await kv.getByPrefix(EVENTS_PREFIX);
+    console.log(`📊 Total de eventos no banco: ${events.length}`);
+    
     const now = new Date();
+    console.log(`🕐 Data atual: ${now.toISOString()}`);
 
     // Filtrar apenas eventos ativos e futuros
     const publicEvents = events.filter((event: Event) => {
       const eventDate = new Date(event.date);
-      return eventDate >= now && event.status === 'active';
+      const isFuture = eventDate >= now;
+      const isActive = event.status === 'active';
+      
+      console.log(`  - ${event.title}: Date=${event.date}, Future=${isFuture}, Active=${isActive}`);
+      
+      return isFuture && isActive;
     });
 
     // Ordenar por data
@@ -183,11 +193,11 @@ export async function getPublicEvents(c: Context) {
       return new Date(a.date).getTime() - new Date(b.date).getTime();
     });
 
-    console.log(`🌐 Listando ${publicEvents.length} eventos públicos`);
+    console.log(`✅ Retornando ${publicEvents.length} eventos públicos`);
 
     return c.json({ success: true, events: publicEvents });
   } catch (error) {
-    console.error("Erro ao buscar eventos públicos:", error);
+    console.error("❌ Erro ao buscar eventos públicos:", error);
     return c.json({ error: "Erro ao buscar eventos" }, 500);
   }
 }

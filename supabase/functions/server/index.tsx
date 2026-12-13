@@ -1533,34 +1533,40 @@ app.get("/make-server-176c04f1/analytics/stats", async (c) => {
 
 // ============ EVENTS ENDPOINTS ============
 
-// Get public events (não requer autenticação - só eventos ativos e futuros)
+// ROTAS PÚBLICAS (sem autenticação)
 app.get("/make-server-176c04f1/events/public", events.getPublicEvents);
 
-// Create event (public - from forms)
-app.post("/make-server-176c04f1/events", events.createEvent);
+// ROTAS PROTEGIDAS (requerem autenticação)
 
-// Get all events (protected)
+// Create event
+app.post("/make-server-176c04f1/events", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return events.createEvent(c);
+});
+
+// Get all events
 app.get("/make-server-176c04f1/events", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
   return events.getEvents(c);
 });
 
-// Get single event (protected)
+// Get single event
 app.get("/make-server-176c04f1/events/:id", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
   return events.getEvent(c);
 });
 
-// Update event (protected)
+// Update event
 app.put("/make-server-176c04f1/events/:id", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
   return events.updateEvent(c);
 });
 
-// Delete event (protected)
+// Delete event
 app.delete("/make-server-176c04f1/events/:id", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);

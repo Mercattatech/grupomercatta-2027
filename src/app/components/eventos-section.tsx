@@ -30,14 +30,22 @@ export function EventosSection() {
 
   const fetchPublicEvents = async () => {
     try {
-      const response = await fetch(`${API_URL}/events/public`);
+      const url = `${API_URL}/events/public`;
+      console.log('🔄 Buscando eventos de:', url);
+      
+      const response = await fetch(url);
+      
+      console.log('📡 Response status:', response.status);
       
       if (!response.ok) {
-        console.error('Erro ao carregar eventos:', response.status);
+        console.error('❌ Erro ao carregar eventos:', response.status);
+        const errorText = await response.text();
+        console.error('❌ Error body:', errorText);
         return;
       }
 
       const data = await response.json();
+      console.log('✅ Eventos carregados:', data);
       
       // Convert backend events to EventsList format
       const formattedEvents: Event[] = (data.events || []).map((event: any) => ({
@@ -53,9 +61,10 @@ export function EventosSection() {
         price: event.price > 0 ? `R$ ${event.price.toFixed(2)}` : 'Gratuito'
       }));
 
+      console.log('✅ Eventos formatados:', formattedEvents.length);
       setEvents(formattedEvents);
     } catch (error) {
-      console.error('Erro ao buscar eventos:', error);
+      console.error('❌ Erro ao buscar eventos:', error);
     }
   };
 
