@@ -200,6 +200,20 @@ export function PageHero({
                 </div>
 
                 <div>
+                  <label htmlFor="telefone" className="block text-[#333333] text-sm mb-2">
+                    WhatsApp *
+                  </label>
+                  <PhoneInput
+                    international
+                    defaultCountry="BR"
+                    value={formData.telefone}
+                    onChange={(value) => setFormData({ ...formData, telefone: value || '' })}
+                    placeholder="(11) 99999-9999"
+                    className="phone-input-wrapper"
+                  />
+                </div>
+
+                <div>
                   <label htmlFor="site" className="block text-[#333333] text-sm mb-2">
                     Site da empresa
                   </label>
@@ -240,20 +254,6 @@ export function PageHero({
                     rows={4}
                     className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333] resize-none"
                     placeholder="Conte-nos suas expectativas..."
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="telefone" className="block text-[#333333] text-sm mb-2">
-                    WhatsApp *
-                  </label>
-                  <PhoneInput
-                    international
-                    defaultCountry="BR"
-                    value={formData.telefone}
-                    onChange={(value) => setFormData({ ...formData, telefone: value || '' })}
-                    placeholder="(11) 99999-9999"
-                    className="phone-input-wrapper"
                   />
                 </div>
 
