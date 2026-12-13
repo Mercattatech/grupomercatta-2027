@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Upload, Trash2, Image as ImageIcon, AlertCircle, CheckCircle, Edit2, X } from 'lucide-react';
+import { Upload, Trash2, Image as ImageIcon, AlertCircle, CheckCircle, Edit2, X, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 interface Client {
@@ -7,7 +7,9 @@ interface Client {
   name: string;
   logoUrl: string;
   fileName: string;
+  order: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export default function ClientesAdmin() {
@@ -124,7 +126,7 @@ export default function ClientesAdmin() {
       formData.append('file', selectedFile);
       formData.append('name', clientName.trim());
 
-      const response = await fetch(`${API_URL}/clients/upload`, {
+      const response = await fetch(`${API_URL}/clients`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${publicAnonKey}`
@@ -314,6 +316,47 @@ export default function ClientesAdmin() {
     setError('');
   };
 
+  const moveClient = async (index: number, direction: 'up' | 'down') => {
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    
+    if (newIndex < 0 || newIndex >= clients.length) {
+      return;
+    }
+
+    // Create new array with swapped items
+    const newClients = [...clients];
+    [newClients[index], newClients[newIndex]] = [newClients[newIndex], newClients[index]];
+    
+    // Update local state immediately for better UX
+    setClients(newClients);
+
+    // Send reorder to server
+    try {
+      const orderedIds = newClients.map(c => c.id);
+      
+      const response = await fetch(`${API_URL}/clients/reorder`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${publicAnonKey}`
+        },
+        body: JSON.stringify({ orderedIds })
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao reordenar');
+      }
+
+      setSuccess('Ordem atualizada com sucesso!');
+      setTimeout(() => setSuccess(''), 2000);
+    } catch (err: any) {
+      console.error('Reorder error:', err);
+      setError(err.message || 'Erro ao reordenar clientes');
+      // Reload to restore correct order
+      await loadClients();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F5F5F5] py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -471,7 +514,7 @@ export default function ClientesAdmin() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {clients.map((client) => (
+              {clients.map((client, index) => (
                 editingClient?.id === client.id ? (
                   // Edit Mode
                   <div
@@ -593,8 +636,28 @@ export default function ClientesAdmin() {
                   // View Mode
                   <div
                     key={client.id}
-                    className="border border-[#e5e5e5] rounded-lg p-4 hover:border-[#D72638] transition-colors group"
+                    className="border border-[#e5e5e5] rounded-lg p-4 hover:border-[#D72638] transition-colors group relative"
                   >
+                    {/* Order Controls */}
+                    <div className="absolute top-2 right-2 flex gap-1">
+                      <button
+                        onClick={() => moveClient(index, 'up')}
+                        disabled={index === 0}
+                        className="bg-white border border-[#e5e5e5] rounded p-1 hover:bg-[#F5F5F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        title="Mover para cima"
+                      >
+                        <ChevronUp size={16} className="text-[#666666]" />
+                      </button>
+                      <button
+                        onClick={() => moveClient(index, 'down')}
+                        disabled={index === clients.length - 1}
+                        className="bg-white border border-[#e5e5e5] rounded p-1 hover:bg-[#F5F5F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        title="Mover para baixo"
+                      >
+                        <ChevronDown size={16} className="text-[#666666]" />
+                      </button>
+                    </div>
+
                     <div className="aspect-square bg-white rounded-lg mb-3 flex items-center justify-center overflow-hidden border border-[#e5e5e5]">
                       <img
                         src={client.logoUrl}

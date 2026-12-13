@@ -143,19 +143,15 @@ app.delete("/make-server-176c04f1/delete-image/:fileName", async (c) => {
 
 // ============ CLIENT LOGOS ENDPOINTS ============
 
-// Upload client logo endpoint (validates 500x500)
-app.post("/make-server-176c04f1/clients/upload", async (c) => {
+// Upload client logo
+app.post("/make-server-176c04f1/clients", async (c) => {
   try {
     const formData = await c.req.formData();
     const file = formData.get('file') as File;
     const name = formData.get('name') as string;
     
-    if (!file) {
-      return c.json({ error: 'No file provided' }, 400);
-    }
-    
-    if (!name) {
-      return c.json({ error: 'Client name is required' }, 400);
+    if (!file || !name) {
+      return c.json({ error: 'File and name are required' }, 400);
     }
 
     // Generate unique filename
@@ -164,21 +160,21 @@ app.post("/make-server-176c04f1/clients/upload", async (c) => {
     const fileExt = file.name.split('.').pop();
     const fileName = `client-${timestamp}-${randomString}.${fileExt}`;
 
-    // Convert file to ArrayBuffer
+    // Convert File to Uint8Array
     const arrayBuffer = await file.arrayBuffer();
     const uint8Array = new Uint8Array(arrayBuffer);
 
     // Upload to Supabase Storage
-    const { data, error } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from(CLIENTS_BUCKET_NAME)
       .upload(fileName, uint8Array, {
         contentType: file.type,
         upsert: false
       });
 
-    if (error) {
-      console.error('Storage upload error for client logo:', error);
-      return c.json({ error: `Upload failed: ${error.message}` }, 500);
+    if (uploadError) {
+      console.error('Storage upload error for client logo:', uploadError);
+      return c.json({ error: `Upload failed: ${uploadError.message}` }, 500);
     }
 
     // Get public URL
@@ -186,17 +182,24 @@ app.post("/make-server-176c04f1/clients/upload", async (c) => {
       .from(CLIENTS_BUCKET_NAME)
       .getPublicUrl(fileName);
 
-    // Create client object
-    const clientId = `client_${timestamp}_${randomString}`;
+    // Get current max order
+    const allClients = await kv.getByPrefix('client:');
+    const maxOrder = allClients.length > 0 
+      ? Math.max(...allClients.map((c: any) => c.order || 0))
+      : -1;
+
+    // Save to KV with order
+    const clientId = `${timestamp}-${randomString}`;
     const client = {
       id: clientId,
-      name,
+      name: name.trim(),
       logoUrl: publicUrl,
-      fileName,
-      createdAt: new Date().toISOString()
+      fileName: fileName,
+      order: maxOrder + 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
-    // Store in KV
     await kv.set(`client:${clientId}`, client);
 
     return c.json({ 
@@ -204,7 +207,7 @@ app.post("/make-server-176c04f1/clients/upload", async (c) => {
       client
     });
   } catch (error) {
-    console.error('Client logo upload error:', error);
+    console.error('Client upload error:', error);
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });
@@ -214,9 +217,12 @@ app.get("/make-server-176c04f1/clients", async (c) => {
   try {
     const clients = await kv.getByPrefix('client:');
     
-    // Sort by createdAt descending
+    // Sort by order ascending (or by createdAt if order is missing)
     const sortedClients = clients.sort((a: any, b: any) => {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      if (a.order !== undefined && b.order !== undefined) {
+        return a.order - b.order;
+      }
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 
     return c.json({ 
@@ -334,6 +340,42 @@ app.put("/make-server-176c04f1/clients/:clientId", async (c) => {
     });
   } catch (error) {
     console.error('Client update error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Reorder clients
+app.post("/make-server-176c04f1/clients/reorder", async (c) => {
+  try {
+    const { orderedIds } = await c.req.json();
+    
+    if (!Array.isArray(orderedIds)) {
+      return c.json({ error: 'orderedIds must be an array' }, 400);
+    }
+
+    // Get all clients
+    const clients = await kv.getByPrefix('client:');
+    
+    // Update order for each client
+    const updates = orderedIds.map(async (clientId: string, index: number) => {
+      const client = clients.find((c: any) => c.id === clientId);
+      if (client) {
+        const updatedClient = {
+          ...client,
+          order: index,
+          updatedAt: new Date().toISOString()
+        };
+        await kv.set(`client:${clientId}`, updatedClient);
+        return updatedClient;
+      }
+      return null;
+    });
+
+    await Promise.all(updates);
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error('Reorder error:', error);
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });
