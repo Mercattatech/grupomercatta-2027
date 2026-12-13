@@ -5,6 +5,7 @@ import * as kv from "./kv_store.tsx";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as auth from "./auth.tsx";
 import * as leads from "./leads.tsx";
+import * as events from "./events.tsx";
 
 const app = new Hono();
 
@@ -1528,6 +1529,42 @@ app.get("/make-server-176c04f1/analytics/stats", async (c) => {
   const isAuth = await auth.verifyAuth(c);
   if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
   return leads.getAnalytics(c);
+});
+
+// ============ EVENTS ENDPOINTS ============
+
+// Get public events (não requer autenticação - só eventos ativos e futuros)
+app.get("/make-server-176c04f1/events/public", events.getPublicEvents);
+
+// Create event (public - from forms)
+app.post("/make-server-176c04f1/events", events.createEvent);
+
+// Get all events (protected)
+app.get("/make-server-176c04f1/events", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return events.getEvents(c);
+});
+
+// Get single event (protected)
+app.get("/make-server-176c04f1/events/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return events.getEvent(c);
+});
+
+// Update event (protected)
+app.put("/make-server-176c04f1/events/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return events.updateEvent(c);
+});
+
+// Delete event (protected)
+app.delete("/make-server-176c04f1/events/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return events.deleteEvent(c);
 });
 
 Deno.serve(app.fetch);

@@ -4,6 +4,7 @@ import { PageHero } from './page-hero';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { EventsList, Event } from './events-list';
 import { EventsCMS } from './events-cms';
+import { projectId } from '../utils/supabase/info';
 
 export function EventosSection() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -20,15 +21,45 @@ export function EventosSection() {
     dataReuniao: ''
   });
 
-  // Load events from localStorage on mount
+  const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
+
+  // Load events from backend on mount
   useEffect(() => {
-    const savedEvents = localStorage.getItem('mercatta-events');
-    if (savedEvents) {
-      setEvents(JSON.parse(savedEvents));
-    }
+    fetchPublicEvents();
   }, []);
 
-  // Save events to localStorage
+  const fetchPublicEvents = async () => {
+    try {
+      const response = await fetch(`${API_URL}/events/public`);
+      
+      if (!response.ok) {
+        console.error('Erro ao carregar eventos:', response.status);
+        return;
+      }
+
+      const data = await response.json();
+      
+      // Convert backend events to EventsList format
+      const formattedEvents: Event[] = (data.events || []).map((event: any) => ({
+        id: event.id,
+        title: event.title,
+        date: event.date,
+        time: event.time,
+        location: event.location,
+        description: event.description,
+        imageUrl: event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+        checkoutUrl: '#contato',
+        category: 'workshop',
+        price: event.price > 0 ? `R$ ${event.price.toFixed(2)}` : 'Gratuito'
+      }));
+
+      setEvents(formattedEvents);
+    } catch (error) {
+      console.error('Erro ao buscar eventos:', error);
+    }
+  };
+
+  // Save events to localStorage (legacy - manter por compatibilidade)
   const handleSaveEvents = (updatedEvents: Event[]) => {
     setEvents(updatedEvents);
     localStorage.setItem('mercatta-events', JSON.stringify(updatedEvents));

@@ -7,6 +7,7 @@ import BlogAdmin from '../admin/blog';
 import { LeadsManager } from '../components/LeadsManager';
 import { AnalyticsDashboard } from '../components/AnalyticsDashboard';
 import { UsersManager } from '../components/UsersManager';
+import { EventsManager } from '../components/EventsManager';
 import { ChatBot } from '../components/ChatBot';
 import { ArrowLeft, Calendar, Briefcase, Image, FileText, Users, BarChart3, LogOut, UserCog } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -167,9 +168,7 @@ export function AdminPage() {
         {activeTab === 'leads' && <LeadsManager />}
         {activeTab === 'analytics' && <AnalyticsDashboard />}
         {activeTab === 'users' && <UsersManager />}
-        {activeTab === 'events' && (
-          <EventsCMS events={events} onSave={handleSaveEvents} isAdminPage={true} />
-        )}
+        {activeTab === 'events' && <EventsManager />}
         {activeTab === 'services' && (
           <ServicesCMS services={services} onSave={handleSaveServices} />
         )}
