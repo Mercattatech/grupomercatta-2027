@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Trash2, Edit2, Upload, X, Sparkles } from 'lucide-react';
 import { projectId } from '../utils/supabase/info';
 import { getAuthHeaders, getUploadHeaders } from '../utils/apiHeaders';
+import { migrateServicesToBackend } from '../utils/migrateServices';
 
 interface Service {
   id: string;
@@ -26,8 +27,16 @@ export function ServicesManager() {
 
   // Buscar serviços do backend
   useEffect(() => {
-    fetchServices();
+    initializeServices();
   }, []);
+
+  const initializeServices = async () => {
+    // Primeiro, tentar migrar serviços do localStorage
+    await migrateServicesToBackend();
+    
+    // Depois buscar do backend
+    await fetchServices();
+  };
 
   const fetchServices = async () => {
     try {

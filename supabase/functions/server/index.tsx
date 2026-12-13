@@ -71,6 +71,7 @@ const BUCKET_NAME = 'make-176c04f1-services';
 const CLIENTS_BUCKET_NAME = 'make-176c04f1-clients';
 const BLOG_BUCKET_NAME = 'make-176c04f1-blog';
 const EVENTS_BUCKET_NAME = 'make-176c04f1-events';
+const SERVICES_BUCKET_NAME = 'make-176c04f1-services';
 
 async function initializeStorage() {
   try {
@@ -79,6 +80,7 @@ async function initializeStorage() {
     const clientsBucketExists = buckets?.some(bucket => bucket.name === CLIENTS_BUCKET_NAME);
     const blogBucketExists = buckets?.some(bucket => bucket.name === BLOG_BUCKET_NAME);
     const eventsBucketExists = buckets?.some(bucket => bucket.name === EVENTS_BUCKET_NAME);
+    const servicesBucketExists = buckets?.some(bucket => bucket.name === SERVICES_BUCKET_NAME);
     
     if (!bucketExists) {
       await supabase.storage.createBucket(BUCKET_NAME, {
@@ -122,6 +124,17 @@ async function initializeStorage() {
       console.log(`Storage bucket "${EVENTS_BUCKET_NAME}" created successfully`);
     } else {
       console.log(`Storage bucket "${EVENTS_BUCKET_NAME}" already exists`);
+    }
+    
+    if (!servicesBucketExists) {
+      await supabase.storage.createBucket(SERVICES_BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: 5242880, // 5MB
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']
+      });
+      console.log(`Storage bucket "${SERVICES_BUCKET_NAME}" created successfully`);
+    } else {
+      console.log(`Storage bucket "${SERVICES_BUCKET_NAME}" already exists`);
     }
   } catch (error) {
     console.error('Error initializing storage:', error);
