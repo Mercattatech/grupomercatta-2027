@@ -49,12 +49,7 @@ export function Navbar() {
             <a href="/#carreiras" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Carreiras
             </a>
-            <a
-              href="#contato"
-              className="bg-[#D72638] text-white px-6 py-3 rounded-lg hover:bg-[#B71C1C] transition-colors"
-            >
-              Fale com a gente
-            </a>
+            
           </div>
 
           {/* Mobile menu button */}

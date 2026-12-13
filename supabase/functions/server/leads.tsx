@@ -23,6 +23,8 @@ export async function createLead(c: Context) {
   try {
     const body = await c.req.json();
     
+    console.log('📝 Creating lead with data:', body);
+    
     const lead: Lead = {
       id: crypto.randomUUID(),
       name: body.name || '',
@@ -36,11 +38,16 @@ export async function createLead(c: Context) {
       sentToWebhook: false
     };
 
-    await kv.set(`${LEADS_PREFIX}${lead.id}`, lead);
+    const leadKey = `${LEADS_PREFIX}${lead.id}`;
+    console.log('💾 Saving lead with key:', leadKey);
+    
+    await kv.set(leadKey, lead);
+    
+    console.log('✅ Lead saved successfully:', lead.id);
 
     return c.json({ success: true, lead });
   } catch (error) {
-    console.error("Erro ao criar lead:", error);
+    console.error("❌ Erro ao criar lead:", error);
     return c.json({ error: "Erro ao criar lead" }, 500);
   }
 }
@@ -48,16 +55,20 @@ export async function createLead(c: Context) {
 // Listar todos os leads
 export async function getLeads(c: Context) {
   try {
+    console.log('📋 Fetching all leads with prefix:', LEADS_PREFIX);
     const leads = await kv.getByPrefix(LEADS_PREFIX);
+    
+    console.log(`📊 Found ${leads.length} leads in database`);
     
     // Ordenar por data de criação (mais recentes primeiro)
     const sortedLeads = leads.sort((a: Lead, b: Lead) => 
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
+    console.log('✅ Returning sorted leads');
     return c.json({ success: true, leads: sortedLeads });
   } catch (error) {
-    console.error("Erro ao listar leads:", error);
+    console.error("❌ Erro ao listar leads:", error);
     return c.json({ error: "Erro ao listar leads" }, 500);
   }
 }
