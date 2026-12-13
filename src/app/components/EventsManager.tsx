@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Calendar, Plus, Trash2, Edit2, MapPin, Users, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { projectId } from '../utils/supabase/info';
-import { getAuthHeaders } from '../utils/apiHeaders';
+import { getAuthHeaders, getUploadHeaders } from '../utils/apiHeaders';
 
 interface Event {
   id: string;
@@ -153,9 +153,7 @@ export function EventsManager() {
 
       const response = await fetch(`${API_URL}/events/upload-image`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+        headers: getUploadHeaders(token),
         body: formDataUpload
       });
 
