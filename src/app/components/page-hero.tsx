@@ -336,8 +336,14 @@ export function PageHero({
         {primaryCta && (
           <a
             href="https://gmlink.mercatta.com.br/mercatta"
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              window.open(
+                'https://gmlink.mercatta.com.br/mercatta',
+                'MercattaPopup',
+                'width=800,height=600,left=200,top=100,resizable=yes,scrollbars=yes'
+              );
+            }}
             className="inline-flex items-center justify-center bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors shadow-xl hover:shadow-2xl"
           >
             {primaryCta.text}
