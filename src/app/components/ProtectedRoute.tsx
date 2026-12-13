@@ -10,6 +10,7 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +68,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
           'Authorization': `Bearer ${publicAnonKey}`
         },
         body: JSON.stringify({
-          email: 'admin@mercatta.com.br', // Email fixo
+          email: email,
           password: password
         })
       });
@@ -81,6 +82,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       localStorage.setItem('admin_token', data.token);
       setIsAuthenticated(true);
       setShowPasswordModal(false);
+      setEmail('');
       setPassword('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao fazer login');
@@ -123,6 +125,22 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
             {/* Form */}
             <form onSubmit={handleLogin} className="p-6">
               <div className="mb-6">
+                <label htmlFor="email" className="block text-sm text-[#333333] mb-2">
+                  Email de Administrador
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Digite o email"
+                  className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div className="mb-6">
                 <label htmlFor="password" className="block text-sm text-[#333333] mb-2">
                   Senha de Administrador
                 </label>
@@ -135,7 +153,6 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
                     placeholder="Digite a senha"
                     className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
                     required
-                    autoFocus
                   />
                   <button
                     type="button"
@@ -177,7 +194,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
               </button>
 
               <p className="mt-6 text-xs text-center text-[#999999]">
-                Senha padrão: mercatta2026
+                Credenciais padrão: admin@mercatta.com.br / mercatta2026
               </p>
             </form>
           </div>
