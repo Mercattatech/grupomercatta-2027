@@ -31,7 +31,7 @@ export function UsersManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/users`, {
         headers: {
-          'X-Auth-Token': `Bearer ${token}`
+          'X-Auth-Token': token
         }
       });
 
@@ -56,7 +56,7 @@ export function UsersManager() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Auth-Token': `Bearer ${token}`
+          'X-Auth-Token': token
         },
         body: JSON.stringify(formData)
       });
@@ -84,7 +84,7 @@ export function UsersManager() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Auth-Token': `Bearer ${token}`
+          'X-Auth-Token': token
         },
         body: JSON.stringify({
           email: selectedUser,
@@ -114,7 +114,7 @@ export function UsersManager() {
       const response = await fetch(`${API_URL}/users/${encodeURIComponent(email)}`, {
         method: 'DELETE',
         headers: {
-          'X-Auth-Token': `Bearer ${token}`
+          'X-Auth-Token': token
         }
       });
 

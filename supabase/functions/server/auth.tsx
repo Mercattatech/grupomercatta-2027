@@ -90,16 +90,17 @@ export async function login(c: Context) {
 // Verificar autenticação
 export async function verifyAuth(c: Context): Promise<boolean> {
   try {
-    // IMPORTANTE: Usar header customizado para evitar conflito com validação JWT do Supabase
-    const authHeader = c.req.header("X-Auth-Token") || c.req.header("Authorization");
-    console.log(`🔍 Verify Auth - Full Header: ${authHeader}`);
+    // IMPORTANTE: Usar header customizado X-Auth-Token para evitar conflito com validação JWT do Supabase
+    const authHeader = c.req.header("X-Auth-Token");
+    console.log(`🔍 Verify Auth - X-Auth-Token Header: ${authHeader ? authHeader.substring(0, 30) + '...' : 'NOT FOUND'}`);
     
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      console.log(`❌ Verify Auth - Invalid header format`);
+    if (!authHeader) {
+      console.log(`❌ Verify Auth - Missing X-Auth-Token header`);
       return false;
     }
 
-    const token = authHeader.split(" ")[1];
+    // O token já vem puro (sem "Bearer "), então usamos direto
+    const token = authHeader.trim();
     console.log(`🔍 Verify Auth - Extracted Token: ${token.substring(0, 20)}...`);
     console.log(`🔍 Verify Auth - Looking for key: session_${token.substring(0, 20)}...`);
     
@@ -144,9 +145,9 @@ export async function requireAuth(c: Context, next: () => Promise<void>) {
 // Logout
 export async function logout(c: Context) {
   try {
-    const authHeader = c.req.header("Authorization");
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      const token = authHeader.split(" ")[1];
+    const authHeader = c.req.header("X-Auth-Token");
+    if (authHeader) {
+      const token = authHeader.trim();
       await kv.del(`session_${token}`);
     }
 

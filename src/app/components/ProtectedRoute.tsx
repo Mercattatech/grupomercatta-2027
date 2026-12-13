@@ -35,7 +35,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     try {
       const response = await fetch(`${API_URL}/auth/verify`, {
         headers: {
-          'X-Auth-Token': `Bearer ${token}`
+          'X-Auth-Token': token
         }
       });
 
