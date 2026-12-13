@@ -31,7 +31,9 @@ export function PageHero({
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nome: '',
+    email: '',
     empresa: '',
+    cargo: '',
     site: '',
     cnpj: '',
     expectativa: '',
@@ -181,6 +183,21 @@ export function PageHero({
                 </div>
 
                 <div>
+                  <label htmlFor="email" className="block text-[#333333] text-sm mb-2">
+                    Email *
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
+                    placeholder="Digite seu email"
+                  />
+                </div>
+
+                <div>
                   <label htmlFor="empresa" className="block text-[#333333] text-sm mb-2">
                     Empresa *
                   </label>
@@ -192,6 +209,21 @@ export function PageHero({
                     onChange={(e) => setFormData({ ...formData, empresa: e.target.value })}
                     className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
                     placeholder="Nome da empresa"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="cargo" className="block text-[#333333] text-sm mb-2">
+                    Cargo *
+                  </label>
+                  <input
+                    id="cargo"
+                    type="text"
+                    required
+                    value={formData.cargo}
+                    onChange={(e) => setFormData({ ...formData, cargo: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
+                    placeholder="Seu cargo na empresa"
                   />
                 </div>
 
@@ -240,11 +272,10 @@ export function PageHero({
 
                 <div>
                   <label htmlFor="expectativa" className="block text-[#333333] text-sm mb-2">
-                    Qual a sua expectativa com uma agência? *
+                    Qual a sua expectativa com uma agência?
                   </label>
                   <textarea
                     id="expectativa"
-                    required
                     value={formData.expectativa}
                     onChange={(e) => setFormData({ ...formData, expectativa: e.target.value })}
                     rows={4}
