@@ -123,19 +123,24 @@ export function ChatBot() {
     <>
       {/* Floating Action Button */}
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 bg-[#D72638] text-white rounded-full p-4 shadow-lg hover:bg-[#c01f2f] transition-all duration-300 hover:scale-110 group"
-          aria-label="Abrir chat"
-        >
-          <MessageCircle className="w-7 h-7" />
-          <span className="absolute -top-1 -right-1 bg-white text-[#D72638] text-xs rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
-            1
-          </span>
-          <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-gray-900 text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-            Como posso ajudar?
-          </span>
-        </button>
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+          {/* Text Label */}
+          <div className="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg animate-bounce">
+            Orçamento aqui
+          </div>
+          
+          {/* Chat Button */}
+          <button
+            onClick={() => setIsOpen(true)}
+            className="bg-green-500 text-white rounded-full p-4 shadow-lg hover:bg-green-600 transition-all duration-300 hover:scale-110"
+            aria-label="Abrir chat"
+          >
+            <MessageCircle className="w-7 h-7" />
+            <span className="absolute -top-1 -right-1 bg-white text-green-500 text-xs rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
+              1
+            </span>
+          </button>
+        </div>
       )}
 
       {/* Chat Window */}
