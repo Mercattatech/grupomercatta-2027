@@ -492,8 +492,11 @@ app.post("/make-server-176c04f1/blog/generate", async (c) => {
 
     // Select random prompt
     const randomPrompt = selectedTheme.prompts[Math.floor(Math.random() * selectedTheme.prompts.length)];
+    console.log('[Blog Generate] Selected prompt:', randomPrompt);
 
     // Step 1: Generate content with AI
+    console.log('[Blog Generate] Step 1: Calling OpenAI API...');
+    
     const systemPrompt = `Você é um redator especialista em conteúdo corporativo para o Grupo Mercatta, uma agência martech e educação digital com mais de 17 anos de mercado.
 
 INSTRUÇÕES:
@@ -523,38 +526,54 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
   "coverImageQuery": "Termo de busca para imagem no Unsplash (2-3 palavras em inglês)"
 }`;
 
-    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        temperature: 0.8,
-        max_tokens: 4000
-      })
-    });
+    let aiResponse;
+    try {
+      aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.8,
+          max_tokens: 4000
+        })
+      });
+    } catch (error) {
+      console.error('[Blog Generate] OpenAI fetch error:', error);
+      return c.json({ error: `Failed to connect to OpenAI: ${error.message}` }, 500);
+    }
 
     if (!aiResponse.ok) {
       const errorData = await aiResponse.text();
-      console.error('OpenAI API error:', errorData);
-      return c.json({ error: 'Failed to generate article with AI' }, 500);
+      console.error('[Blog Generate] OpenAI API error:', aiResponse.status, errorData);
+      return c.json({ error: `OpenAI API error: ${errorData}` }, 500);
     }
 
-    const aiData = await aiResponse.json();
-    let content = aiData.choices[0].message.content.trim();
-    
-    // Remove markdown code blocks if present
-    if (content.startsWith('```')) {
-      content = content.replace(/```json?\n?/g, '').replace(/```\n?/g, '').trim();
+    console.log('[Blog Generate] OpenAI API response received');
+
+    let aiData, article;
+    try {
+      aiData = await aiResponse.json();
+      let content = aiData.choices[0].message.content.trim();
+      console.log('[Blog Generate] AI content length:', content.length);
+      
+      // Remove markdown code blocks if present
+      if (content.startsWith('```')) {
+        content = content.replace(/```json?\n?/g, '').replace(/```\n?/g, '').trim();
+      }
+      
+      article = JSON.parse(content);
+      console.log('[Blog Generate] Article parsed successfully:', article.title);
+    } catch (error) {
+      console.error('[Blog Generate] Error parsing AI response:', error);
+      return c.json({ error: `Failed to parse AI response: ${error.message}` }, 500);
     }
-    
-    const article = JSON.parse(content);
 
     // Generate slug
     const generateSlug = (text: string): string => {
@@ -570,6 +589,7 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     };
 
     article.slug = generateSlug(article.title);
+    console.log('[Blog Generate] Slug generated:', article.slug);
 
     // Add author signature
     article.content += `
@@ -580,37 +600,60 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
 </div>`;
 
     // Step 2: Download image from Unsplash
-    const unsplashUrl = `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`;
-    const imageResponse = await fetch(unsplashUrl);
+    console.log('[Blog Generate] Step 2: Downloading image from Unsplash:', article.coverImageQuery);
     
-    if (!imageResponse.ok) {
-      return c.json({ error: 'Failed to download cover image' }, 500);
+    let imageBuffer;
+    try {
+      const unsplashUrl = `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`;
+      const imageResponse = await fetch(unsplashUrl);
+      
+      if (!imageResponse.ok) {
+        console.error('[Blog Generate] Unsplash error:', imageResponse.status);
+        return c.json({ error: `Failed to download cover image: ${imageResponse.status}` }, 500);
+      }
+
+      imageBuffer = await imageResponse.arrayBuffer();
+      console.log('[Blog Generate] Image downloaded, size:', imageBuffer.byteLength);
+    } catch (error) {
+      console.error('[Blog Generate] Image download error:', error);
+      return c.json({ error: `Failed to download image: ${error.message}` }, 500);
     }
 
-    const imageBuffer = await imageResponse.arrayBuffer();
-
     // Step 3: Upload image to Supabase
+    console.log('[Blog Generate] Step 3: Uploading image to Supabase...');
+    
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(7);
     const fileName = `blog-ai-${timestamp}-${randomString}.jpg`;
 
-    const { error: uploadError } = await supabase.storage
-      .from(BLOG_BUCKET_NAME)
-      .upload(fileName, new Uint8Array(imageBuffer), {
-        contentType: 'image/jpeg',
-        upsert: false
-      });
+    let publicUrl;
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from(BLOG_BUCKET_NAME)
+        .upload(fileName, new Uint8Array(imageBuffer), {
+          contentType: 'image/jpeg',
+          upsert: false
+        });
 
-    if (uploadError) {
-      console.error('Storage upload error:', uploadError);
-      return c.json({ error: 'Failed to upload cover image' }, 500);
+      if (uploadError) {
+        console.error('[Blog Generate] Storage upload error:', uploadError);
+        return c.json({ error: `Failed to upload cover image: ${uploadError.message}` }, 500);
+      }
+
+      const { data: { publicUrl: url } } = supabase.storage
+        .from(BLOG_BUCKET_NAME)
+        .getPublicUrl(fileName);
+      
+      publicUrl = url;
+      console.log('[Blog Generate] Image uploaded successfully:', publicUrl);
+    } catch (error) {
+      console.error('[Blog Generate] Upload error:', error);
+      return c.json({ error: `Failed to upload image: ${error.message}` }, 500);
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from(BLOG_BUCKET_NAME)
-      .getPublicUrl(fileName);
-
     // Step 4: Save post to database
+    console.log('[Blog Generate] Step 4: Saving post to database...');
+    
     const postId = `${timestamp}-${randomString}`;
     const now = new Date().toISOString();
 
@@ -636,15 +679,23 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
       keywords: article.keywords
     };
 
-    await kv.set(`blog:${postId}`, post);
+    try {
+      await kv.set(`blog:${postId}`, post);
+      console.log('[Blog Generate] Post saved successfully:', postId);
+    } catch (error) {
+      console.error('[Blog Generate] Database save error:', error);
+      return c.json({ error: `Failed to save post: ${error.message}` }, 500);
+    }
 
+    console.log('[Blog Generate] Article generation completed successfully!');
+    
     return c.json({ 
       success: true, 
       post,
       message: `Article "${article.title}" generated and published successfully!`
     });
   } catch (error) {
-    console.error('Article generation error:', error);
+    console.error('[Blog Generate] Unexpected error:', error);
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });
