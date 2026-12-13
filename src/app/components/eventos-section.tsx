@@ -418,7 +418,10 @@ export function EventosSection() {
                     value={formData.dataReuniao}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638] transition-colors"
+                    className="w-full px-4 py-3 border-2 border-[#D72638] bg-[#D72638]/5 rounded-lg focus:outline-none focus:bg-[#D72638]/10 focus:border-[#D72638] transition-colors"
+                    style={{
+                      colorScheme: 'light'
+                    }}
                   />
                   <p className="text-[#999999] mt-1">Horário de Brasília (GMT-3)</p>
                 </div>
