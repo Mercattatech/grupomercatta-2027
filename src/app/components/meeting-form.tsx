@@ -12,7 +12,7 @@ export function MeetingForm() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
-  const WEBHOOK_URL = 'https://n8neditor.mercattatech.com.br/webhook-test/33b83177-b68a-471b-a069-0e256c6cb1ba';
+  const WEBHOOK_URL = 'https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,13 +153,22 @@ export function MeetingForm() {
             />
           </div>
 
-          <div>
-            <label className="block text-[#333333] mb-2 text-sm">Data Preferida para Reunião</label>
+          {/* Campo de Data com Overlay Vermelho */}
+          <div className="bg-gradient-to-br from-[#FFE5E8] to-[#FFD6DA] border-2 border-[#D72638] rounded-lg p-6 shadow-md">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="bg-[#D72638] rounded-full p-2">
+                <Calendar size={20} className="text-white" />
+              </div>
+              <label className="block text-[#D72638] text-sm">
+                Data Preferida para Reunião *
+              </label>
+            </div>
             <input
               type="date"
               value={preferredDate}
               onChange={(e) => setPreferredDate(e.target.value)}
-              className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
+              required
+              className="w-full px-4 py-3 border-2 border-[#D72638] rounded-lg text-[#333333] bg-white focus:outline-none focus:ring-2 focus:ring-[#B71C1C] focus:border-transparent"
             />
           </div>
 
