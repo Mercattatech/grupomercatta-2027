@@ -503,7 +503,8 @@ INSTRUÇÕES:
 - Escreva artigos profissionais, informativos e otimizados para SEO
 - Use tom corporativo mas acessível
 - Inclua dados, estatísticas e exemplos práticos
-- Estruture com títulos H2 e H3 (usando <h2> e <h3>)
+- Estruture com títulos H2 e H3 (usando <h2> e <h3>) com style="font-family: Arial, sans-serif; font-weight: bold;"
+- Use parágrafos <p> com style="font-family: Arial, sans-serif;"
 - Use parágrafos curtos e objetivos
 - Inclua listas quando apropriado
 - SEMPRE termine com uma seção de conclusão
@@ -599,17 +600,24 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
   <p style="color: #666666; margin-bottom: 0;">CEO - Grupo Mercatta</p>
 </div>`;
 
+    // Generate timestamp and random string for unique identifiers
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+
     // Step 2: Download image from Unsplash
     console.log('[Blog Generate] Step 2: Downloading image from Unsplash:', article.coverImageQuery);
     
     let imageBuffer;
     let imageSuccess = false;
     
+    // Add timestamp and random seed to ensure unique images
+    const imageSeed = `${timestamp}-${randomString}`;
+    
     // Try multiple Unsplash endpoints with retry
     const unsplashUrls = [
-      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`,
-      `https://source.unsplash.com/random/1200x630/?${encodeURIComponent(article.coverImageQuery)}`,
-      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop` // Fallback generic business image
+      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}&sig=${imageSeed}`,
+      `https://source.unsplash.com/random/1200x630/?${encodeURIComponent(article.coverImageQuery)}&t=${timestamp}`,
+      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop&t=${timestamp}` // Fallback generic business image
     ];
     
     for (let i = 0; i < unsplashUrls.length && !imageSuccess; i++) {
@@ -652,8 +660,6 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     // Step 3: Upload image to Supabase
     console.log('[Blog Generate] Step 3: Uploading image to Supabase...');
     
-    const timestamp = Date.now();
-    const randomString = Math.random().toString(36).substring(7);
     const fileName = `blog-ai-${timestamp}-${randomString}.jpg`;
 
     let publicUrl;

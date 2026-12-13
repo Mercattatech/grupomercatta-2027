@@ -64,13 +64,24 @@ export default function BlogPage() {
       {/* SEO Meta Tags */}
       <title>Blog - Grupo Mercatta | Marketing Digital e Educação</title>
       
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#D72638] to-[#B71C1C] py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Hero Section with Background Image */}
+      <section className="relative bg-gradient-to-br from-[#D72638] to-[#B71C1C] py-32 overflow-hidden">
+        {/* Background Image Overlay */}
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'url(https://images.unsplash.com/photo-1641088008344-aa859e21051d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }}
+        />
+        
+        {/* Content */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center text-white">
-            <h1 className="text-5xl mb-6">Blog Mercatta</h1>
-            <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
-              Insights sobre marketing digital, tecnologia, educação e tendências do mercado
+            <h1 className="text-6xl mb-6">Blog Mercatta</h1>
+            <p className="text-2xl opacity-90 max-w-3xl mx-auto mb-12">
+              Insights sobre marketing digital, inteligência artificial, empreendedorismo e carreiras
             </p>
             
             {/* Search Bar */}
