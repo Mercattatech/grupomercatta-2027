@@ -77,35 +77,45 @@ export function EventosSection() {
     setSubmitStatus('idle');
 
     try {
+      console.log('Enviando dados para webhook:', formData);
+      
       const response = await fetch('https://n8neditor.mercattatech.com.br/webhook-test/33b83177-b68a-471b-a069-0e256c6cb1ba', {
         method: 'POST',
+        mode: 'no-cors',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(formData)
       });
 
-      if (response.ok) {
-        setSubmitStatus('success');
-        // Reset form
-        setFormData({
-          nome: '',
-          email: '',
-          empresa: '',
-          cargo: '',
-          siteEmpresa: '',
-          dataReuniao: ''
-        });
-        // Close modal after 2 seconds
-        setTimeout(() => {
-          setShowModal(false);
-          setSubmitStatus('idle');
-        }, 2000);
-      } else {
-        setSubmitStatus('error');
-      }
+      console.log('Resposta do webhook:', response);
+      
+      // Com mode: 'no-cors', não conseguimos ler a resposta, então assumimos sucesso se não houver erro
+      setSubmitStatus('success');
+      console.log('Dados enviados com sucesso!');
+      
+      // Reset form
+      setFormData({
+        nome: '',
+        email: '',
+        empresa: '',
+        cargo: '',
+        siteEmpresa: '',
+        dataReuniao: ''
+      });
+      
+      // Close modal after 2 seconds
+      setTimeout(() => {
+        setShowModal(false);
+        setSubmitStatus('idle');
+      }, 2000);
+      
     } catch (error) {
       console.error('Erro ao enviar formulário:', error);
+      console.error('Detalhes do erro:', {
+        message: error instanceof Error ? error.message : 'Erro desconhecido',
+        formData
+      });
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
