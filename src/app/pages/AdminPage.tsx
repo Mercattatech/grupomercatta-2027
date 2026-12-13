@@ -6,12 +6,13 @@ import ClientesAdmin from '../admin/clientes';
 import BlogAdmin from '../admin/blog';
 import { LeadsManager } from '../components/LeadsManager';
 import { AnalyticsDashboard } from '../components/AnalyticsDashboard';
+import { UsersManager } from '../components/UsersManager';
 import { ChatBot } from '../components/ChatBot';
-import { ArrowLeft, Calendar, Briefcase, Image, FileText, Users, BarChart3, LogOut } from 'lucide-react';
+import { ArrowLeft, Calendar, Briefcase, Image, FileText, Users, BarChart3, LogOut, UserCog } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState<'leads' | 'analytics' | 'events' | 'services' | 'clients' | 'blog'>('leads');
+  const [activeTab, setActiveTab] = useState<'leads' | 'analytics' | 'users' | 'events' | 'services' | 'clients' | 'blog'>('leads');
   const [events, setEvents] = useState<Event[]>([]);
   const [services, setServices] = useState<ExponentialService[]>([]);
   const navigate = useNavigate();
@@ -103,6 +104,17 @@ export function AdminPage() {
               Analytics
             </button>
             <button
+              onClick={() => setActiveTab('users')}
+              className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors whitespace-nowrap ${
+                activeTab === 'users'
+                  ? 'border-[#D72638] text-[#D72638]'
+                  : 'border-transparent text-[#666666] hover:text-[#333333]'
+              }`}
+            >
+              <UserCog size={20} />
+              Usuários
+            </button>
+            <button
               onClick={() => setActiveTab('events')}
               className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'events'
@@ -154,6 +166,7 @@ export function AdminPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'leads' && <LeadsManager />}
         {activeTab === 'analytics' && <AnalyticsDashboard />}
+        {activeTab === 'users' && <UsersManager />}
         {activeTab === 'events' && (
           <EventsCMS events={events} onSave={handleSaveEvents} isAdminPage={true} />
         )}

@@ -1386,6 +1386,12 @@ app.post("/make-server-176c04f1/auth/login", auth.login);
 // Logout
 app.post("/make-server-176c04f1/auth/logout", auth.logout);
 
+// Verify authentication
+app.get("/make-server-176c04f1/auth/verify", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  return c.json({ authenticated: isAuth });
+});
+
 // Change password (protected)
 app.post("/make-server-176c04f1/auth/change-password", auth.requireAuth, auth.changePassword);
 
@@ -1395,11 +1401,19 @@ app.post("/make-server-176c04f1/auth/reset-password", auth.resetPassword);
 // Confirm password reset
 app.post("/make-server-176c04f1/auth/confirm-reset", auth.confirmReset);
 
-// Verify token (check if authenticated)
-app.get("/make-server-176c04f1/auth/verify", async (c) => {
-  const isAuthenticated = await auth.verifyAuth(c);
-  return c.json({ authenticated: isAuthenticated });
-});
+// ============ USER MANAGEMENT (PROTECTED) ============
+
+// List all users
+app.get("/make-server-176c04f1/users", auth.requireAuth, auth.listUsers);
+
+// Create new user
+app.post("/make-server-176c04f1/users", auth.requireAuth, auth.createUser);
+
+// Delete user
+app.delete("/make-server-176c04f1/users/:email", auth.requireAuth, auth.deleteUser);
+
+// Admin reset user password
+app.post("/make-server-176c04f1/users/reset-password", auth.requireAuth, auth.adminResetPassword);
 
 // ============ LEADS ENDPOINTS ============
 

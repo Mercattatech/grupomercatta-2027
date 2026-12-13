@@ -1,7 +1,8 @@
 import { Context } from "npm:hono";
 import * as kv from "./kv_store.tsx";
 
-const ADMIN_KEY = "admin_user";
+const USERS_PREFIX = "user_";
+const DEFAULT_ADMIN_EMAIL = "admin@mercatta.com.br";
 const DEFAULT_PASSWORD = "mercatta2026";
 
 // Hash simples para senha (em produção, use bcrypt ou similar)
@@ -17,18 +18,21 @@ async function hashPassword(password: string): Promise<string> {
 // Inicializar admin padrão se não existir
 export async function initializeAdmin() {
   try {
-    const existingAdmin = await kv.get(ADMIN_KEY);
+    const existingAdmin = await kv.get(`${USERS_PREFIX}${DEFAULT_ADMIN_EMAIL}`);
     if (!existingAdmin) {
       const hashedPassword = await hashPassword(DEFAULT_PASSWORD);
-      await kv.set(ADMIN_KEY, {
-        email: "admin@mercatta.com.br",
+      await kv.set(`${USERS_PREFIX}${DEFAULT_ADMIN_EMAIL}`, {
+        email: DEFAULT_ADMIN_EMAIL,
         password: hashedPassword,
+        role: "admin",
         createdAt: new Date().toISOString()
       });
-      console.log("Admin padrão criado: admin@mercatta.com.br / Mercatta@2026");
+      console.log(`✅ Admin padrão criado: ${DEFAULT_ADMIN_EMAIL} / ${DEFAULT_PASSWORD}`);
+    } else {
+      console.log(`✅ Admin já existe: ${DEFAULT_ADMIN_EMAIL}`);
     }
   } catch (error) {
-    console.error("Erro ao inicializar admin:", error);
+    console.error("❌ Erro ao inicializar admin:", error);
   }
 }
 
@@ -41,14 +45,14 @@ export async function login(c: Context) {
       return c.json({ error: "Email e senha são obrigatórios" }, 400);
     }
 
-    const admin = await kv.get(ADMIN_KEY);
-    if (!admin) {
+    const user = await kv.get(`${USERS_PREFIX}${email}`);
+    if (!user) {
       return c.json({ error: "Credenciais inválidas" }, 401);
     }
 
     const hashedPassword = await hashPassword(password);
     
-    if (admin.email === email && admin.password === hashedPassword) {
+    if (user.email === email && user.password === hashedPassword) {
       // Gerar token simples (em produção, use JWT)
       const token = await hashPassword(`${email}${Date.now()}`);
       
@@ -62,7 +66,7 @@ export async function login(c: Context) {
       return c.json({ 
         success: true, 
         token,
-        email: admin.email
+        email: user.email
       });
     }
 
@@ -137,20 +141,20 @@ export async function changePassword(c: Context) {
       return c.json({ error: "Senhas são obrigatórias" }, 400);
     }
 
-    const admin = await kv.get(ADMIN_KEY);
-    if (!admin) {
-      return c.json({ error: "Admin não encontrado" }, 404);
+    const user = await kv.get(`${USERS_PREFIX}${c.req.header("email")}`);
+    if (!user) {
+      return c.json({ error: "Usuário não encontrado" }, 404);
     }
 
     const hashedCurrentPassword = await hashPassword(currentPassword);
     
-    if (admin.password !== hashedCurrentPassword) {
+    if (user.password !== hashedCurrentPassword) {
       return c.json({ error: "Senha atual incorreta" }, 401);
     }
 
     const hashedNewPassword = await hashPassword(newPassword);
-    await kv.set(ADMIN_KEY, {
-      ...admin,
+    await kv.set(`${USERS_PREFIX}${user.email}`, {
+      ...user,
       password: hashedNewPassword,
       updatedAt: new Date().toISOString()
     });
@@ -171,8 +175,8 @@ export async function resetPassword(c: Context) {
       return c.json({ error: "Email é obrigatório" }, 400);
     }
 
-    const admin = await kv.get(ADMIN_KEY);
-    if (!admin || admin.email !== email) {
+    const user = await kv.get(`${USERS_PREFIX}${email}`);
+    if (!user) {
       // Por segurança, retornar sucesso mesmo se email não existir
       return c.json({ 
         success: true, 
@@ -225,14 +229,14 @@ export async function confirmReset(c: Context) {
       return c.json({ error: "Token expirado" }, 401);
     }
 
-    const admin = await kv.get(ADMIN_KEY);
-    if (!admin || admin.email !== resetData.email) {
+    const user = await kv.get(`${USERS_PREFIX}${resetData.email}`);
+    if (!user) {
       return c.json({ error: "Usuário não encontrado" }, 404);
     }
 
     const hashedNewPassword = await hashPassword(newPassword);
-    await kv.set(ADMIN_KEY, {
-      ...admin,
+    await kv.set(`${USERS_PREFIX}${user.email}`, {
+      ...user,
       password: hashedNewPassword,
       updatedAt: new Date().toISOString()
     });
@@ -244,5 +248,122 @@ export async function confirmReset(c: Context) {
   } catch (error) {
     console.error("Erro ao confirmar reset de senha:", error);
     return c.json({ error: "Erro ao confirmar reset de senha" }, 500);
+  }
+}
+
+// ============ USER MANAGEMENT ============
+
+// Listar todos os usuários
+export async function listUsers(c: Context) {
+  try {
+    const users = await kv.getByPrefix(USERS_PREFIX);
+    
+    // Remover senhas do retorno
+    const sanitizedUsers = users.map(user => ({
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    }));
+
+    return c.json({ users: sanitizedUsers });
+  } catch (error) {
+    console.error("Erro ao listar usuários:", error);
+    return c.json({ error: "Erro ao listar usuários" }, 500);
+  }
+}
+
+// Criar novo usuário
+export async function createUser(c: Context) {
+  try {
+    const { email, password, role } = await c.req.json();
+    
+    if (!email || !password) {
+      return c.json({ error: "Email e senha são obrigatórios" }, 400);
+    }
+
+    // Verificar se usuário já existe
+    const existingUser = await kv.get(`${USERS_PREFIX}${email}`);
+    if (existingUser) {
+      return c.json({ error: "Usuário já existe" }, 409);
+    }
+
+    const hashedPassword = await hashPassword(password);
+    const newUser = {
+      email,
+      password: hashedPassword,
+      role: role || "admin",
+      createdAt: new Date().toISOString()
+    };
+
+    await kv.set(`${USERS_PREFIX}${email}`, newUser);
+
+    return c.json({ 
+      success: true,
+      user: {
+        email: newUser.email,
+        role: newUser.role,
+        createdAt: newUser.createdAt
+      }
+    });
+  } catch (error) {
+    console.error("Erro ao criar usuário:", error);
+    return c.json({ error: "Erro ao criar usuário" }, 500);
+  }
+}
+
+// Deletar usuário
+export async function deleteUser(c: Context) {
+  try {
+    const email = c.req.param("email");
+    
+    if (!email) {
+      return c.json({ error: "Email é obrigatório" }, 400);
+    }
+
+    // Não permitir deletar o admin padrão
+    if (email === DEFAULT_ADMIN_EMAIL) {
+      return c.json({ error: "Não é possível deletar o administrador padrão" }, 403);
+    }
+
+    const user = await kv.get(`${USERS_PREFIX}${email}`);
+    if (!user) {
+      return c.json({ error: "Usuário não encontrado" }, 404);
+    }
+
+    await kv.del(`${USERS_PREFIX}${email}`);
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error("Erro ao deletar usuário:", error);
+    return c.json({ error: "Erro ao deletar usuário" }, 500);
+  }
+}
+
+// Resetar senha de um usuário
+export async function adminResetPassword(c: Context) {
+  try {
+    const { email, newPassword } = await c.req.json();
+    
+    if (!email || !newPassword) {
+      return c.json({ error: "Email e nova senha são obrigatórios" }, 400);
+    }
+
+    const user = await kv.get(`${USERS_PREFIX}${email}`);
+    if (!user) {
+      return c.json({ error: "Usuário não encontrado" }, 404);
+    }
+
+    const hashedNewPassword = await hashPassword(newPassword);
+    await kv.set(`${USERS_PREFIX}${email}`, {
+      ...user,
+      password: hashedNewPassword,
+      updatedAt: new Date().toISOString()
+    });
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error("Erro ao resetar senha do usuário:", error);
+    return c.json({ error: "Erro ao resetar senha do usuário" }, 500);
   }
 }
