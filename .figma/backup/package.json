@@ -51,6 +51,7 @@
     "react-day-picker@8.10.1": "npm:react-day-picker@8.10.1",
     "react-dom": "^19.0.0",
     "react-hook-form@7.55.0": "npm:react-hook-form@7.55.0",
+    "react-phone-number-input": "*",
     "react-quill@2.0.0": "npm:react-quill@2.0.0",
     "react-resizable-panels@2.1.7": "npm:react-resizable-panels@2.1.7",
     "react-router-dom": "*",
