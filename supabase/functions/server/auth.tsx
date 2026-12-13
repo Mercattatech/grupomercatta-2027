@@ -91,26 +91,36 @@ export async function login(c: Context) {
 export async function verifyAuth(c: Context): Promise<boolean> {
   try {
     const authHeader = c.req.header("Authorization");
+    console.log(`🔍 Verify Auth - Header: ${authHeader ? 'Present' : 'Missing'}`);
+    
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      console.log(`❌ Verify Auth - Invalid header format`);
       return false;
     }
 
     const token = authHeader.split(" ")[1];
+    console.log(`🔍 Verify Auth - Token: ${token.substring(0, 20)}...`);
+    
     const session = await kv.get(`session_${token}`);
-
+    
     if (!session) {
+      console.log(`❌ Verify Auth - Session not found`);
       return false;
     }
 
+    console.log(`🔍 Verify Auth - Session found for: ${session.email}`);
+
     // Verificar expiração
     if (new Date(session.expiresAt) < new Date()) {
+      console.log(`❌ Verify Auth - Session expired`);
       await kv.del(`session_${token}`);
       return false;
     }
 
+    console.log(`✅ Verify Auth - Authenticated: ${session.email}`);
     return true;
   } catch (error) {
-    console.error("Erro ao verificar autenticação:", error);
+    console.error("❌ Erro ao verificar autenticação:", error);
     return false;
   }
 }
@@ -120,9 +130,11 @@ export async function requireAuth(c: Context, next: () => Promise<void>) {
   const isAuthenticated = await verifyAuth(c);
   
   if (!isAuthenticated) {
+    console.log(`❌ Require Auth - Access denied`);
     return c.json({ error: "Não autenticado" }, 401);
   }
 
+  console.log(`✅ Require Auth - Access granted`);
   await next();
 }
 

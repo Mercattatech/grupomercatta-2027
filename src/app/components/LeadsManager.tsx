@@ -46,15 +46,24 @@ export function LeadsManager() {
     setLoading(true);
     try {
       const token = localStorage.getItem('admin_token');
+      console.log('📊 Fetching leads with token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
+      
       const response = await fetch(`${API_URL}/leads`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
 
-      if (!response.ok) throw new Error('Erro ao carregar leads');
+      console.log('📊 Leads response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('📊 Leads error response:', errorText);
+        throw new Error('Erro ao carregar leads');
+      }
 
       const data = await response.json();
+      console.log('📊 Leads data:', data);
       setLeads(data.leads || []);
     } catch (error) {
       console.error('Erro ao buscar leads:', error);

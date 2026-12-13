@@ -31,15 +31,24 @@ export function AnalyticsDashboard() {
     setLoading(true);
     try {
       const token = localStorage.getItem('admin_token');
+      console.log('📈 Fetching analytics with token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
+      
       const response = await fetch(`${API_URL}/analytics/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
 
-      if (!response.ok) throw new Error('Erro ao carregar analytics');
+      console.log('📈 Analytics response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('📈 Analytics error response:', errorText);
+        throw new Error('Erro ao carregar analytics');
+      }
 
       const data = await response.json();
+      console.log('📈 Analytics data:', data);
       setStats(data.stats);
     } catch (error) {
       console.error('Erro ao buscar analytics:', error);
