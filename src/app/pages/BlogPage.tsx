@@ -66,10 +66,10 @@ export default function BlogPage() {
       <title>Blog - Grupo Mercatta | Marketing Digital e Educação</title>
       
       {/* Hero Section with Background Image */}
-      <section className="relative bg-gradient-to-br from-[#D72638] to-[#B71C1C] py-32 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#1a1a1a] to-[#000000] py-32 overflow-hidden">
         {/* Background Image Overlay */}
         <div 
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-40"
           style={{
             backgroundImage: 'url(https://images.unsplash.com/photo-1641088008344-aa859e21051d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920)',
             backgroundSize: 'cover',
@@ -87,14 +87,14 @@ export default function BlogPage() {
             
             {/* Search Bar */}
             <div className="max-w-2xl mx-auto">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[#666666]" size={20} />
+              <div className="relative group">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[#666666] group-focus-within:text-[#D72638] transition-colors z-10" size={20} />
                 <input
                   type="text"
                   placeholder="Buscar artigos..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-white"
+                  className="w-full pl-12 pr-4 py-4 rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] shadow-2xl hover:shadow-[0_0_30px_rgba(215,38,56,0.3)] focus:shadow-[0_0_40px_rgba(215,38,56,0.5)] transition-all duration-300 border-2 border-transparent focus:border-[#D72638]"
                 />
               </div>
             </div>
