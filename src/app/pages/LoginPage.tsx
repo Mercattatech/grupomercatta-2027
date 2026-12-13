@@ -19,6 +19,25 @@ export function LoginPage() {
     setLoading(true);
 
     try {
+      console.log('🔐 LoginPage: Starting login attempt', { email });
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'info',
+        message: `LoginPage: Attempting login for ${email}`
+      });
+
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'request',
+        method: 'POST',
+        url: `${API_URL}/auth/login`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + publicAnonKey.substring(0, 30) + '...'
+        },
+        body: { email, password: '***' },
+        message: 'Sending login request'
+      });
+
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
@@ -28,19 +47,46 @@ export function LoginPage() {
         body: JSON.stringify({ email, password })
       });
 
+      console.log('🔐 LoginPage: Response status', response.status);
+
       const data = await response.json();
+      console.log('🔐 LoginPage: Response data', data);
+
+      window.__ADD_DEBUG_LOG__?.({
+        type: response.ok ? 'response' : 'error',
+        method: 'POST',
+        url: `${API_URL}/auth/login`,
+        status: response.status,
+        body: response.ok ? { success: true, hasToken: !!data.token } : data,
+        message: response.ok ? 'Login successful' : `Login failed: ${data.error}`
+      });
 
       if (!response.ok) {
         throw new Error(data.error || 'Erro ao fazer login');
       }
 
       // Salvar token no localStorage
+      console.log('🔐 LoginPage: Saving token to localStorage');
       localStorage.setItem('admin_token', data.token);
       localStorage.setItem('admin_email', data.email);
 
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'info',
+        message: `LoginPage: Token saved, redirecting to /painel`
+      });
+
+      console.log('🔐 LoginPage: Redirecting to /painel');
+      
       // Redirecionar para o painel
       navigate('/painel');
     } catch (err) {
+      console.error('🔐 LoginPage: Error', err);
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'error',
+        message: `LoginPage: Exception during login: ${err instanceof Error ? err.message : 'Unknown error'}`
+      });
+      
       setError(err instanceof Error ? err.message : 'Erro ao fazer login');
     } finally {
       setLoading(false);
@@ -136,13 +182,6 @@ export function LoginPage() {
               Esqueceu sua senha?
             </a>
           </div>
-        </div>
-
-        {/* Footer Info */}
-        <div className="mt-6 text-center">
-          <p className="text-[#666666] text-sm">
-            Credenciais padrão: admin@mercatta.com.br / mercatta2026
-          </p>
         </div>
       </div>
     </div>
