@@ -76,9 +76,9 @@ export function MeetingForm() {
       )}
 
       {error && (
-        <div className="bg-red-500 text-white rounded-lg p-4 mb-6 flex items-center gap-3">
-          <AlertCircle size={24} />
-          <p>{error}</p>
+        <div className="bg-white/20 backdrop-blur-sm border-2 border-white rounded-lg p-4 mb-6 flex items-center gap-3">
+          <AlertCircle size={24} className="text-white" />
+          <p className="text-white">{error}</p>
         </div>
       )}
 

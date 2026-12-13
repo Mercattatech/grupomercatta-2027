@@ -440,6 +440,20 @@ app.post("/make-server-176c04f1/blog/generate", async (c) => {
 
     console.log('[Blog Generate] OpenAI API key found');
 
+    // Step 1.5: Get existing articles for correlation
+    console.log('[Blog Generate] Step 1.5: Fetching existing articles for correlation...');
+    let existingArticles = [];
+    try {
+      const articles = await kv.getByPrefix('blog:');
+      existingArticles = articles
+        .filter((a: any) => a.status === 'published')
+        .map((a: any) => ({ title: a.title, slug: a.slug }))
+        .slice(0, 5); // Get up to 5 most recent articles
+      console.log('[Blog Generate] Found', existingArticles.length, 'existing articles for correlation');
+    } catch (error) {
+      console.log('[Blog Generate] Could not fetch existing articles:', error.message);
+    }
+
     // Theme definitions
     const ARTICLE_THEMES: any = {
       'marketing': {
@@ -499,15 +513,20 @@ app.post("/make-server-176c04f1/blog/generate", async (c) => {
     
     const systemPrompt = `Você é um redator especialista em conteúdo corporativo para o Grupo Mercatta, uma agência martech e educação digital com mais de 17 anos de mercado.
 
-INSTRUÇÕES:
+INSTRUÇÕES DE FORMATAÇÃO HTML:
+- Use títulos H2 com: style="font-family: Arial, sans-serif; font-weight: bold; margin-top: 2rem; margin-bottom: 1.5rem;"
+- Use títulos H3 com: style="font-family: Arial, sans-serif; font-weight: bold; margin-top: 1.5rem; margin-bottom: 1rem;"
+- Use parágrafos <p> com: style="font-family: Arial, sans-serif; line-height: 1.8; margin-bottom: 1.5rem;"
+- Use <strong> para texto em negrito (mas NÃO deixe parágrafos inteiros em negrito)
+- Use listas <ul> e <ol> com margin-bottom: 1.5rem
+- Após cada título (h2, h3), sempre adicione quebra de linha com o margin-bottom
+- Após cada parágrafo que termina com ponto final, o margin-bottom garante espaçamento
+
+INSTRUÇÕES DE CONTEÚDO:
 - Escreva artigos profissionais, informativos e otimizados para SEO
 - Use tom corporativo mas acessível
 - Inclua dados, estatísticas e exemplos práticos
-- Estruture com títulos H2 e H3 (usando <h2> e <h3>) com style="font-family: Arial, sans-serif; font-weight: bold;"
-- Use parágrafos <p> com style="font-family: Arial, sans-serif;"
-- Use parágrafos curtos e objetivos
-- Inclua listas quando apropriado
-- SEMPRE termine com uma seção de conclusão
+- SEMPRE termine com uma seção "Conclusão"
 - NÃO inclua saudações ou despedidas (isso será adicionado depois)
 - Tamanho: 1500-2000 palavras
 - SEMPRE retorne JSON válido no formato especificado`;

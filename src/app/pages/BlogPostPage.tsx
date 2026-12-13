@@ -230,6 +230,9 @@ export default function BlogPostPage() {
               prose-ol:text-[#666666]
               prose-blockquote:border-l-[#D72638] prose-blockquote:text-[#666666]
               prose-img:rounded-lg"
+            style={{
+              fontFamily: 'Arial, sans-serif'
+            }}
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
