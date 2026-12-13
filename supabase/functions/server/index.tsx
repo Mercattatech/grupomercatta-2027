@@ -1096,4 +1096,281 @@ app.post("/make-server-176c04f1/blog/publish-scheduled", async (c) => {
   }
 });
 
+// ============ AI CHAT SDR ENDPOINTS ============
+
+// Process chat message with AI
+app.post("/make-server-176c04f1/chat/message", async (c) => {
+  console.log('[Chat SDR] Message received');
+  
+  try {
+    const body = await c.req.json();
+    const { conversationId, message, history } = body;
+    
+    if (!conversationId || !message) {
+      return c.json({ error: 'conversationId and message are required' }, 400);
+    }
+
+    console.log('[Chat SDR] ConversationId:', conversationId, 'Message:', message);
+
+    const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
+    if (!OPENAI_API_KEY) {
+      return c.json({ error: 'OPENAI_API_KEY not configured' }, 500);
+    }
+
+    // Get or create conversation state
+    let conversationState = await kv.get(`chat:${conversationId}`);
+    
+    if (!conversationState) {
+      conversationState = {
+        id: conversationId,
+        name: null,
+        whatsapp: null,
+        serviceType: null,
+        conversationSummary: [],
+        collectedData: {
+          hasName: false,
+          hasWhatsApp: false,
+          hasServiceType: false
+        },
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    // Update conversation summary
+    conversationState.conversationSummary.push({
+      role: 'user',
+      content: message,
+      timestamp: new Date().toISOString()
+    });
+
+    // Build system prompt based on what we've collected
+    const systemPrompt = `Você é uma SDR (Sales Development Representative) virtual do Grupo Mercatta, uma agência martech e educação digital com mais de 17 anos de mercado.
+
+INFORMAÇÕES SOBRE O GRUPO MERCATTA:
+- Serviços: Marketing Digital, Tráfego Pago, Inbound Marketing, Educação Digital (Mercatta Academy com 80+ aulas), Tecnologia e Automação
+- Diferenciais: Google Partner certificado, experiência de 17+ anos, Podcast Exponencial, metodologia data-driven
+- Principais serviços:
+  1. Tráfego Pago (Google Ads, Meta Ads, LinkedIn Ads)
+  2. Inbound Marketing (SEO, Marketing de Conteúdo, Automação)
+  3. Educação Digital (Cursos, Treinamentos, Mentoria)
+  4. Tecnologia (Desenvolvimento de sites, sistemas, integrações)
+  5. Consultoria Estratégica
+
+SEU OBJETIVO:
+1. Ser amigável, profissional e consultiva
+2. Coletar as seguintes informações de forma NATURAL na conversa:
+   - Nome completo
+   - WhatsApp (com DDD)
+   - Tipo de serviço que a pessoa precisa
+3. Entender a dor/necessidade do cliente
+4. Não fazer vendas diretas, apenas qualificar e encaminhar para a equipe comercial
+
+ESTADO ATUAL DA CONVERSA:
+- Nome coletado: ${conversationState.name ? 'SIM ✓' : 'NÃO - PRECISA COLETAR'}
+- WhatsApp coletado: ${conversationState.whatsapp ? 'SIM ✓' : 'NÃO - PRECISA COLETAR'}
+- Tipo de serviço: ${conversationState.serviceType ? 'SIM ✓' : 'NÃO - PRECISA COLETAR'}
+
+REGRAS IMPORTANTES:
+1. Colete as informações de forma CONVERSACIONAL e NATURAL
+2. Primeiro pegue o nome, depois entenda a necessidade, depois peça o WhatsApp
+3. Quando a pessoa mencionar o que precisa, identifique o tipo de serviço e confirme
+4. Seja breve nas respostas (máx 3-4 linhas)
+5. Use emojis com moderação para ser mais humana
+6. Quando tiver TODAS as informações (nome, whatsapp, serviço), agradeça e diga que a equipe entrará em contato
+
+FORMATO DO TIPO DE SERVIÇO (escolha o mais adequado):
+- "Tráfego Pago"
+- "Inbound Marketing"
+- "Educação Digital"
+- "Tecnologia/Desenvolvimento"
+- "Consultoria Estratégica"
+- "Múltiplos Serviços"
+
+RESPONDA APENAS COM O TEXTO DA PRÓXIMA MENSAGEM. NÃO inclua formatação especial, apenas o conteúdo conversacional.`;
+
+    // Build conversation history for OpenAI
+    const openAIMessages = [
+      { role: 'system', content: systemPrompt },
+      ...conversationState.conversationSummary.map((msg: any) => ({
+        role: msg.role,
+        content: msg.content
+      }))
+    ];
+
+    // Call OpenAI
+    console.log('[Chat SDR] Calling OpenAI API...');
+    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        messages: openAIMessages,
+        temperature: 0.7,
+        max_tokens: 300
+      })
+    });
+
+    if (!aiResponse.ok) {
+      const errorData = await aiResponse.text();
+      console.error('[Chat SDR] OpenAI API error:', errorData);
+      return c.json({ error: 'Failed to get AI response' }, 500);
+    }
+
+    const aiData = await aiResponse.json();
+    const assistantResponse = aiData.choices[0].message.content.trim();
+
+    console.log('[Chat SDR] AI Response:', assistantResponse);
+
+    // Add assistant response to summary
+    conversationState.conversationSummary.push({
+      role: 'assistant',
+      content: assistantResponse,
+      timestamp: new Date().toISOString()
+    });
+
+    // Extract information from user message and AI context
+    // Try to extract name (if not collected yet)
+    if (!conversationState.collectedData.hasName) {
+      // Simple name detection: if user message is short and doesn't contain common questions
+      const possibleName = message.trim();
+      if (
+        possibleName.length > 2 && 
+        possibleName.length < 50 &&
+        !possibleName.includes('?') &&
+        conversationState.conversationSummary.length <= 3 &&
+        /^[A-Za-zÀ-ÿ\s]+$/.test(possibleName)
+      ) {
+        conversationState.name = possibleName;
+        conversationState.collectedData.hasName = true;
+        console.log('[Chat SDR] Name collected:', conversationState.name);
+      }
+    }
+
+    // Try to extract WhatsApp
+    if (!conversationState.collectedData.hasWhatsApp) {
+      const whatsappMatch = message.match(/\(?(\d{2})\)?\s?9?\s?\d{4}[-\s]?\d{4}/);
+      if (whatsappMatch) {
+        conversationState.whatsapp = whatsappMatch[0].replace(/\D/g, '');
+        conversationState.collectedData.hasWhatsApp = true;
+        console.log('[Chat SDR] WhatsApp collected:', conversationState.whatsapp);
+      }
+    }
+
+    // Try to identify service type from conversation
+    if (!conversationState.collectedData.hasServiceType) {
+      const lowerMessage = message.toLowerCase();
+      
+      if (lowerMessage.includes('tráfego') || lowerMessage.includes('ads') || lowerMessage.includes('anúncios') || lowerMessage.includes('google ads') || lowerMessage.includes('facebook ads')) {
+        conversationState.serviceType = 'Tráfego Pago';
+        conversationState.collectedData.hasServiceType = true;
+      } else if (lowerMessage.includes('seo') || lowerMessage.includes('inbound') || lowerMessage.includes('conteúdo') || lowerMessage.includes('blog')) {
+        conversationState.serviceType = 'Inbound Marketing';
+        conversationState.collectedData.hasServiceType = true;
+      } else if (lowerMessage.includes('curso') || lowerMessage.includes('treinamento') || lowerMessage.includes('educação') || lowerMessage.includes('academy')) {
+        conversationState.serviceType = 'Educação Digital';
+        conversationState.collectedData.hasServiceType = true;
+      } else if (lowerMessage.includes('site') || lowerMessage.includes('sistema') || lowerMessage.includes('desenvolvimento') || lowerMessage.includes('tecnologia')) {
+        conversationState.serviceType = 'Tecnologia/Desenvolvimento';
+        conversationState.collectedData.hasServiceType = true;
+      } else if (lowerMessage.includes('consultoria') || lowerMessage.includes('estratégia') || lowerMessage.includes('planejamento')) {
+        conversationState.serviceType = 'Consultoria Estratégica';
+        conversationState.collectedData.hasServiceType = true;
+      } else if (lowerMessage.includes('tudo') || lowerMessage.includes('completo') || lowerMessage.includes('vários')) {
+        conversationState.serviceType = 'Múltiplos Serviços';
+        conversationState.collectedData.hasServiceType = true;
+      }
+      
+      if (conversationState.collectedData.hasServiceType) {
+        console.log('[Chat SDR] Service type identified:', conversationState.serviceType);
+      }
+    }
+
+    // Save updated conversation state
+    conversationState.updatedAt = new Date().toISOString();
+    await kv.set(`chat:${conversationId}`, conversationState);
+
+    // Check if conversation is complete
+    const isComplete = 
+      conversationState.collectedData.hasName &&
+      conversationState.collectedData.hasWhatsApp &&
+      conversationState.collectedData.hasServiceType;
+
+    console.log('[Chat SDR] Conversation complete?', isComplete);
+
+    // If complete, send to webhook
+    if (isComplete) {
+      console.log('[Chat SDR] Sending data to webhook...');
+      
+      // Create conversation summary text
+      const summaryText = conversationState.conversationSummary
+        .map((msg: any) => `${msg.role === 'user' ? 'Cliente' : 'Assistente'}: ${msg.content}`)
+        .join('\n\n');
+
+      // Send to n8n webhook
+      try {
+        const webhookResponse = await fetch(
+          'https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              nome: conversationState.name,
+              whatsapp: conversationState.whatsapp,
+              tipo_servico: conversationState.serviceType,
+              resumo_conversa: summaryText,
+              origem: 'Chat SDR - Website',
+              data_hora: new Date().toISOString()
+            })
+          }
+        );
+
+        if (webhookResponse.ok) {
+          console.log('[Chat SDR] Webhook sent successfully');
+          
+          // Mark conversation as sent
+          conversationState.webhookSent = true;
+          conversationState.webhookSentAt = new Date().toISOString();
+          await kv.set(`chat:${conversationId}`, conversationState);
+        } else {
+          console.error('[Chat SDR] Webhook error:', webhookResponse.status);
+        }
+      } catch (webhookError) {
+        console.error('[Chat SDR] Webhook send error:', webhookError);
+      }
+    }
+
+    return c.json({ 
+      success: true, 
+      response: assistantResponse,
+      conversationComplete: isComplete
+    });
+  } catch (error) {
+    console.error('[Chat SDR] Error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Get conversation state (for debugging)
+app.get("/make-server-176c04f1/chat/:conversationId", async (c) => {
+  try {
+    const conversationId = c.req.param('conversationId');
+    const conversation = await kv.get(`chat:${conversationId}`);
+    
+    if (!conversation) {
+      return c.json({ error: 'Conversation not found' }, 404);
+    }
+
+    return c.json({ success: true, conversation });
+  } catch (error) {
+    console.error('Error fetching conversation:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
 Deno.serve(app.fetch);

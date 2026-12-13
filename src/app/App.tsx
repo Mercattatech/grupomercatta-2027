@@ -9,6 +9,7 @@ import { MercattaOneSection } from './components/mercatta-one-section';
 import { CareersSection } from './components/careers-section';
 import { CtaSection } from './components/cta-section';
 import { Footer } from './components/footer';
+import { ChatBot } from './components/ChatBot';
 import { AdminPage } from './pages/AdminPage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
@@ -30,6 +31,7 @@ function HomePage() {
         <CtaSection />
       </main>
       <Footer />
+      <ChatBot />
     </div>
   );
 }
