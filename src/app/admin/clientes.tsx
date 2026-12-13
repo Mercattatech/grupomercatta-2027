@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Upload, Trash2, Image as ImageIcon, AlertCircle, CheckCircle } from 'lucide-react';
+import { Upload, Trash2, Image as ImageIcon, AlertCircle, CheckCircle, Edit2, X } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 interface Client {
@@ -20,6 +20,14 @@ export default function ClientesAdmin() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
   const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(null);
+  
+  // Edit states
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editFile, setEditFile] = useState<File | null>(null);
+  const [editPreview, setEditPreview] = useState<string>('');
+  const [editDimensions, setEditDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [updating, setUpdating] = useState(false);
 
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
@@ -182,6 +190,130 @@ export default function ClientesAdmin() {
     }
   };
 
+  const handleEditFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setEditFile(null);
+      setEditPreview('');
+      setEditDimensions(null);
+      return;
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      setError('Por favor, selecione um arquivo de imagem válido');
+      return;
+    }
+
+    // Check file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setEditFile(file);
+    setError('');
+
+    // Create preview and check dimensions
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        setEditDimensions({ width: img.width, height: img.height });
+        
+        // Validate dimensions
+        if (img.width !== 800 || img.height !== 300) {
+          setError(`A imagem deve ter exatamente 800x300 pixels. Sua imagem: ${img.width}x${img.height}px`);
+        } else {
+          setError('');
+        }
+      };
+      img.src = event.target?.result as string;
+      setEditPreview(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!editName.trim()) {
+      setError('Por favor, preencha o nome do cliente');
+      return;
+    }
+
+    // If file is selected, validate dimensions
+    if (editFile && editDimensions && (editDimensions.width !== 800 || editDimensions.height !== 300)) {
+      setError('A imagem deve ter exatamente 800x300 pixels');
+      return;
+    }
+
+    if (!editingClient) return;
+
+    try {
+      setUpdating(true);
+      setError('');
+      setSuccess('');
+
+      const formData = new FormData();
+      formData.append('name', editName.trim());
+      if (editFile) {
+        formData.append('file', editFile);
+      }
+
+      const response = await fetch(`${API_URL}/clients/${editingClient.id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${publicAnonKey}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Erro ao atualizar');
+      }
+
+      setSuccess(`Cliente ${editName} atualizado com sucesso!`);
+      
+      // Reset edit state
+      setEditingClient(null);
+      setEditName('');
+      setEditFile(null);
+      setEditPreview('');
+      setEditDimensions(null);
+
+      // Reload clients
+      await loadClients();
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      console.error('Update error:', err);
+      setError(err.message || 'Erro ao atualizar cliente');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const startEdit = (client: Client) => {
+    setEditingClient(client);
+    setEditName(client.name);
+    setEditFile(null);
+    setEditPreview('');
+    setEditDimensions(null);
+    setError('');
+  };
+
+  const cancelEdit = () => {
+    setEditingClient(null);
+    setEditName('');
+    setEditFile(null);
+    setEditPreview('');
+    setEditDimensions(null);
+    setError('');
+  };
+
   return (
     <div className="min-h-screen bg-[#F5F5F5] py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -340,28 +472,157 @@ export default function ClientesAdmin() {
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {clients.map((client) => (
-                <div
-                  key={client.id}
-                  className="border border-[#e5e5e5] rounded-lg p-4 hover:border-[#D72638] transition-colors group"
-                >
-                  <div className="aspect-square bg-white rounded-lg mb-3 flex items-center justify-center overflow-hidden border border-[#e5e5e5]">
-                    <img
-                      src={client.logoUrl}
-                      alt={client.name}
-                      className="w-full h-full object-contain p-2"
-                    />
-                  </div>
-                  <p className="text-[#333333] text-center mb-3 truncate" title={client.name}>
-                    {client.name}
-                  </p>
-                  <button
-                    onClick={() => handleDelete(client)}
-                    className="w-full bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center gap-2"
+                editingClient?.id === client.id ? (
+                  // Edit Mode
+                  <div
+                    key={client.id}
+                    className="col-span-2 md:col-span-3 lg:col-span-4 border-2 border-[#D72638] rounded-lg p-6 bg-[#FFF5F5]"
                   >
-                    <Trash2 size={16} />
-                    Excluir
-                  </button>
-                </div>
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-[#333333]">Editar Cliente</h3>
+                      <button
+                        onClick={cancelEdit}
+                        className="text-[#666666] hover:text-[#D72638] transition-colors"
+                      >
+                        <X size={24} />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleUpdate} className="space-y-6">
+                      <div className="grid md:grid-cols-2 gap-6">
+                        {/* Current Logo */}
+                        <div>
+                          <label className="block text-[#333333] mb-2">
+                            Logo Atual
+                          </label>
+                          <div className="aspect-square bg-white rounded-lg flex items-center justify-center overflow-hidden border border-[#e5e5e5] p-4">
+                            <img
+                              src={client.logoUrl}
+                              alt={client.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        </div>
+
+                        {/* New Logo */}
+                        <div>
+                          <label className="block text-[#333333] mb-2">
+                            Novo Logo (opcional - 800x300px)
+                          </label>
+                          <div className="border-2 border-dashed border-[#e5e5e5] rounded-lg p-6 text-center hover:border-[#D72638] transition-colors h-full flex flex-col justify-center">
+                            <input
+                              id="edit-file-input"
+                              type="file"
+                              accept="image/png,image/jpeg,image/jpg,image/webp"
+                              onChange={handleEditFileChange}
+                              className="hidden"
+                            />
+                            <label
+                              htmlFor="edit-file-input"
+                              className="cursor-pointer flex flex-col items-center"
+                            >
+                              {editPreview ? (
+                                <div className="space-y-3">
+                                  <img
+                                    src={editPreview}
+                                    alt="Preview"
+                                    className="max-w-[200px] max-h-[100px] object-contain border border-[#e5e5e5] rounded-lg"
+                                  />
+                                  {editDimensions && (
+                                    <p className={`text-sm ${editDimensions.width === 800 && editDimensions.height === 300 ? 'text-green-600' : 'text-red-600'}`}>
+                                      {editDimensions.width}x{editDimensions.height}px
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <>
+                                  <Upload className="text-[#999999] mb-3" size={36} />
+                                  <p className="text-[#666666] text-sm">
+                                    Clique para trocar o logo
+                                  </p>
+                                </>
+                              )}
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[#333333] mb-2">
+                          Nome do Cliente *
+                        </label>
+                        <input
+                          type="text"
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          placeholder="Ex: Coca-Cola"
+                          className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638]"
+                          required
+                        />
+                      </div>
+
+                      <div className="flex gap-3">
+                        <button
+                          type="submit"
+                          disabled={updating || !editName.trim() || (editFile && editDimensions && (editDimensions.width !== 800 || editDimensions.height !== 300))}
+                          className="flex-1 bg-[#D72638] text-white px-6 py-3 rounded-lg hover:bg-[#B71C1C] transition-colors disabled:bg-[#CCCCCC] disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        >
+                          {updating ? (
+                            <>
+                              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                              Salvando...
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle size={20} />
+                              Salvar Alterações
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelEdit}
+                          className="px-6 py-3 border border-[#e5e5e5] rounded-lg hover:bg-[#F5F5F5] transition-colors text-[#666666]"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  // View Mode
+                  <div
+                    key={client.id}
+                    className="border border-[#e5e5e5] rounded-lg p-4 hover:border-[#D72638] transition-colors group"
+                  >
+                    <div className="aspect-square bg-white rounded-lg mb-3 flex items-center justify-center overflow-hidden border border-[#e5e5e5]">
+                      <img
+                        src={client.logoUrl}
+                        alt={client.name}
+                        className="w-full h-full object-contain p-2"
+                      />
+                    </div>
+                    <p className="text-[#333333] text-center mb-3 truncate" title={client.name}>
+                      {client.name}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => startEdit(client)}
+                        className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-100 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Edit2 size={16} />
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => handleDelete(client)}
+                        className="bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Trash2 size={16} />
+                        Excluir
+                      </button>
+                    </div>
+                  </div>
+                )
               ))}
             </div>
           )}

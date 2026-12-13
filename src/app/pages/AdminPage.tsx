@@ -90,7 +90,7 @@ export function AdminPage() {
               }`}
             >
               <Image size={20} />
-              Clientes
+              Logos de Clientes
             </button>
           </div>
         </div>

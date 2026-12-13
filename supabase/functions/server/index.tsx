@@ -261,4 +261,81 @@ app.delete("/make-server-176c04f1/clients/:clientId", async (c) => {
   }
 });
 
+// Update client (name and/or logo)
+app.put("/make-server-176c04f1/clients/:clientId", async (c) => {
+  try {
+    const clientId = c.req.param('clientId');
+    const formData = await c.req.formData();
+    const name = formData.get('name') as string;
+    const file = formData.get('file') as File | null;
+    
+    // Get existing client
+    const existingClient = await kv.get(`client:${clientId}`);
+    
+    if (!existingClient) {
+      return c.json({ error: 'Client not found' }, 404);
+    }
+
+    let logoUrl = existingClient.logoUrl;
+    let fileName = existingClient.fileName;
+
+    // If new file is provided, upload it and delete old one
+    if (file && file.size > 0) {
+      // Upload new file
+      const timestamp = Date.now();
+      const randomString = Math.random().toString(36).substring(7);
+      const fileExt = file.name.split('.').pop();
+      const newFileName = `client-${timestamp}-${randomString}.${fileExt}`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+
+      const { error: uploadError } = await supabase.storage
+        .from(CLIENTS_BUCKET_NAME)
+        .upload(newFileName, uint8Array, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) {
+        console.error('Storage upload error for updated client logo:', uploadError);
+        return c.json({ error: `Upload failed: ${uploadError.message}` }, 500);
+      }
+
+      // Delete old file
+      await supabase.storage
+        .from(CLIENTS_BUCKET_NAME)
+        .remove([existingClient.fileName]);
+
+      // Get new public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from(CLIENTS_BUCKET_NAME)
+        .getPublicUrl(newFileName);
+
+      logoUrl = publicUrl;
+      fileName = newFileName;
+    }
+
+    // Update client data
+    const updatedClient = {
+      ...existingClient,
+      name: name || existingClient.name,
+      logoUrl,
+      fileName,
+      updatedAt: new Date().toISOString()
+    };
+
+    // Save to KV
+    await kv.set(`client:${clientId}`, updatedClient);
+
+    return c.json({ 
+      success: true, 
+      client: updatedClient
+    });
+  } catch (error) {
+    console.error('Client update error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
 Deno.serve(app.fetch);
