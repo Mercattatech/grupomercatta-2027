@@ -2,7 +2,7 @@ import { Context } from "npm:hono";
 import * as kv from "./kv_store.tsx";
 
 const USERS_PREFIX = "user_";
-const DEFAULT_ADMIN_EMAIL = "admin@mercatta.com.br";
+const DEFAULT_ADMIN_EMAIL = "admin@grupomercatta.com.br";
 const DEFAULT_PASSWORD = "mercatta2026";
 
 // Hash simples para senha (em produção, use bcrypt ou similar)

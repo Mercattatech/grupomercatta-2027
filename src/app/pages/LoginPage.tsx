@@ -127,7 +127,7 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-lg border border-[#e5e5e5] focus:outline-none focus:ring-2 focus:ring-[#D72638] text-[#333333]"
-                placeholder="admin@mercatta.com.br"
+                placeholder="Digite seu email"
               />
             </div>
 

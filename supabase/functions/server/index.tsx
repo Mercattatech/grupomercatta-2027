@@ -1410,7 +1410,7 @@ auth.initializeAdmin();
 // Debug endpoint - verificar admin (REMOVER EM PRODUÇÃO)
 app.get("/make-server-176c04f1/debug/check-admin", async (c) => {
   try {
-    const admin = await kv.get("user_admin@mercatta.com.br");
+    const admin = await kv.get("user_admin@grupomercatta.com.br");
     return c.json({ 
       exists: !!admin,
       email: admin?.email,
