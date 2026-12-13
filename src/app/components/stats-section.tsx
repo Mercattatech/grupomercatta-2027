@@ -139,7 +139,7 @@ export function StatsSection() {
 
         {/* Client Logos */}
         <div className="bg-white p-12 rounded-xl shadow-sm">
-          <h3 className="text-[#333333] text-center mb-8">Empresas que confiam em nosso trabalho</h3>
+          <h3 className="text-[#333333] text-center mb-8 text-[32px] font-bold">Empresas que confiam em nosso trabalho</h3>
           
           {loadingClients ? (
             <div className="flex items-center justify-center py-12">
