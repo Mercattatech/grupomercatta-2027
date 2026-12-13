@@ -31,6 +31,7 @@ export function LeadsManager() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
@@ -46,7 +47,17 @@ export function LeadsManager() {
     setLoading(true);
     try {
       const token = localStorage.getItem('admin_token');
-      console.log('📊 Fetching leads with token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
+      console.log('📊 Fetching leads with token:', token?.substring(0, 20) + '...');
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'request',
+        method: 'GET',
+        url: `${API_URL}/leads`,
+        headers: {
+          'X-Auth-Token': token?.substring(0, 30) + '...'
+        },
+        message: 'Fetching leads from server'
+      });
       
       const response = await fetch(`${API_URL}/leads`, {
         headers: {
@@ -55,18 +66,46 @@ export function LeadsManager() {
       });
 
       console.log('📊 Leads response status:', response.status);
-
+      
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('📊 Leads error response:', errorText);
+        const errorData = await response.json();
+        console.log('📊 Leads error response:', errorData);
+        
+        window.__ADD_DEBUG_LOG__?.({
+          type: 'error',
+          method: 'GET',
+          url: `${API_URL}/leads`,
+          status: response.status,
+          body: errorData,
+          message: `Failed to fetch leads: ${response.status}`
+        });
+        
         throw new Error('Erro ao carregar leads');
       }
 
       const data = await response.json();
-      console.log('📊 Leads data:', data);
+      console.log('📊 Leads data received:', data.leads?.length, 'leads');
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'response',
+        method: 'GET',
+        url: `${API_URL}/leads`,
+        status: response.status,
+        body: { count: data.leads?.length },
+        message: `Successfully loaded ${data.leads?.length} leads`
+      });
+      
       setLeads(data.leads || []);
+      setFilteredLeads(data.leads || []);
     } catch (error) {
       console.error('Erro ao buscar leads:', error);
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'error',
+        message: `Exception while fetching leads: ${error instanceof Error ? error.message : 'Unknown error'}`
+      });
+      
+      setError('Erro ao carregar leads. Verifique sua conexão.');
     } finally {
       setLoading(false);
     }

@@ -20,40 +20,101 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    const token = localStorage.getItem('admin_token');
-    
-    if (!token) {
-      setIsAuthenticated(false);
-      setShowPasswordModal(true);
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/auth/verify`, {
-        headers: {
-          'X-Auth-Token': token
-        }
+    const checkAuth = async () => {
+      const token = localStorage.getItem('admin_token');
+      console.log('🔐 ProtectedRoute - Token found:', !!token, token?.substring(0, 20));
+      
+      window.__ADD_DEBUG_LOG__?.({
+        type: 'info',
+        message: `ProtectedRoute: Checking authentication... Token exists: ${!!token}`
       });
-
-      const data = await response.json();
-
-      if (data.authenticated) {
-        setIsAuthenticated(true);
-      } else {
-        localStorage.removeItem('admin_token');
-        setIsAuthenticated(false);
-        setShowPasswordModal(true);
+      
+      if (!token) {
+        console.log('🔐 No token found, redirecting to login');
+        
+        window.__ADD_DEBUG_LOG__?.({
+          type: 'info',
+          message: 'ProtectedRoute: No token found, redirecting to /login'
+        });
+        
+        navigate('/login');
+        return;
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      setIsAuthenticated(false);
-      setShowPasswordModal(true);
-    }
-  };
+
+      try {
+        window.__ADD_DEBUG_LOG__?.({
+          type: 'request',
+          method: 'GET',
+          url: `${API_URL}/auth/verify`,
+          headers: {
+            'X-Auth-Token': token.substring(0, 30) + '...'
+          },
+          message: 'Verifying authentication token'
+        });
+        
+        const response = await fetch(`${API_URL}/auth/verify`, {
+          headers: {
+            'X-Auth-Token': token
+          }
+        });
+
+        console.log('🔐 Auth verify response:', response.status, response.ok);
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+          
+          window.__ADD_DEBUG_LOG__?.({
+            type: 'error',
+            method: 'GET',
+            url: `${API_URL}/auth/verify`,
+            status: response.status,
+            body: errorData,
+            message: `Authentication verification failed: ${response.status}`
+          });
+          
+          console.log('🔐 Auth failed, clearing token and redirecting');
+          localStorage.removeItem('admin_token');
+          navigate('/login');
+          return;
+        }
+
+        const data = await response.json();
+        console.log('🔐 Auth response data:', data);
+        
+        window.__ADD_DEBUG_LOG__?.({
+          type: 'response',
+          method: 'GET',
+          url: `${API_URL}/auth/verify`,
+          status: response.status,
+          body: data,
+          message: `Authentication verified: ${data.authenticated ? 'SUCCESS' : 'FAILED'}`
+        });
+        
+        if (data.authenticated) {
+          console.log('🔐 Authenticated successfully');
+          setIsAuthenticated(true);
+        } else {
+          console.log('🔐 Not authenticated, redirecting');
+          localStorage.removeItem('admin_token');
+          navigate('/login');
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        
+        window.__ADD_DEBUG_LOG__?.({
+          type: 'error',
+          message: `ProtectedRoute: Exception during auth check: ${error instanceof Error ? error.message : 'Unknown error'}`
+        });
+        
+        localStorage.removeItem('admin_token');
+        navigate('/login');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, [navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

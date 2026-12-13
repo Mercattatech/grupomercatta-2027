@@ -1,24 +1,23 @@
-import { Navbar } from './components/navbar';
-import { AboutSection } from './components/about-section';
-import { ServicesSection } from './components/services-section';
-import { AcademySection } from './components/academy-section';
-import { PodcastSection } from './components/podcast-section';
-import { EventosSection } from './components/eventos-section';
-import { StatsSection } from './components/stats-section';
-import { MercattaOneSection } from './components/mercatta-one-section';
-import { CareersSection } from './components/careers-section';
-import { CtaSection } from './components/cta-section';
-import { Footer } from './components/footer';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Navbar } from './components/Navbar';
+import { AboutSection } from './components/AboutSection';
+import { ServicesSection } from './components/ServicesSection';
+import { AcademySection } from './components/AcademySection';
+import { PodcastSection } from './components/PodcastSection';
+import { EventosSection } from './components/EventosSection';
+import { StatsSection } from './components/StatsSection';
+import { MercattaOneSection } from './components/MercattaOneSection';
+import { CareersSection } from './components/CareersSection';
+import { CtaSection } from './components/CtaSection';
+import { Footer } from './components/Footer';
 import { ChatBot } from './components/ChatBot';
-import { AdminPage } from './pages/AdminPage';
-import { LoginPage } from './pages/LoginPage';
-import { ThankYouPage } from './pages/ThankYouPage';
-import { RecuperarSenhaPage } from './pages/RecuperarSenhaPage';
+import { AdminPage } from './components/AdminPage';
+import { LoginPage } from './components/LoginPage';
+import { BlogPage } from './components/BlogPage';
+import { BlogPostPage } from './components/BlogPostPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AnalyticsTracker } from './components/AnalyticsTracker';
-import BlogPage from './pages/BlogPage';
-import BlogPostPage from './pages/BlogPostPage';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { DebugLogger } from './components/DebugLogger';
 
 function HomePage() {
   return (
@@ -45,6 +44,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AnalyticsTracker />
+      <DebugLogger />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route 
@@ -66,8 +66,6 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
-        <Route path="/obrigado" element={<ThankYouPage />} />
-        <Route path="/recuperar-senha" element={<RecuperarSenhaPage />} />
       </Routes>
     </BrowserRouter>
   );

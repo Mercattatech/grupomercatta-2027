@@ -24,8 +24,19 @@ const corsHeaders = {
 
 // Middleware CORS customizado - FORÇAR headers em TODAS as respostas
 app.use('*', async (c, next) => {
+  const startTime = Date.now();
+  const method = c.req.method;
+  const path = c.req.path;
+  
+  console.log(`\n========================================`);
+  console.log(`📥 REQUEST: ${method} ${path}`);
+  console.log(`🕐 Time: ${new Date().toISOString()}`);
+  console.log(`🔍 Headers:`, JSON.stringify(Object.fromEntries(c.req.raw.headers.entries()), null, 2));
+  
   // Se for OPTIONS, responder imediatamente
   if (c.req.method === 'OPTIONS') {
+    console.log(`✅ OPTIONS - Responding with CORS headers`);
+    console.log(`========================================\n`);
     return new Response(null, {
       status: 204,
       headers: corsHeaders
@@ -33,7 +44,19 @@ app.use('*', async (c, next) => {
   }
 
   // Processar requisição
-  await next();
+  try {
+    await next();
+    
+    const duration = Date.now() - startTime;
+    console.log(`✅ RESPONSE: ${c.res.status} (${duration}ms)`);
+    console.log(`========================================\n`);
+  } catch (error) {
+    const duration = Date.now() - startTime;
+    console.error(`❌ ERROR: ${error} (${duration}ms)`);
+    console.error(`Stack:`, error.stack);
+    console.log(`========================================\n`);
+    throw error;
+  }
 
   // FORÇAR headers CORS na resposta (sobrescrever se necessário)
   Object.entries(corsHeaders).forEach(([key, value]) => {
