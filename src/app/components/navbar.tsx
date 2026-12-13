@@ -40,6 +40,9 @@ export function Navbar() {
             <a href="/#podcast" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Podcast
             </a>
+            <a href="/#clientes" className="text-[#333333] hover:text-[#D72638] transition-colors">
+              Clientes
+            </a>
             <a href="/blog" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Blog
             </a>
@@ -110,6 +113,13 @@ export function Navbar() {
                 onClick={() => setIsOpen(false)}
               >
                 Podcast
+              </a>
+              <a
+                href="/#clientes"
+                className="text-[#333333] hover:text-[#D72638] transition-colors"
+                onClick={() => setIsOpen(false)}
+              >
+                Clientes
               </a>
               <a
                 href="/blog"
