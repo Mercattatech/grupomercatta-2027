@@ -129,7 +129,7 @@ export function PageHero({
               )}
               
               <h1 className="text-white mb-6 text-[42px] lg:text-[52px] font-bold leading-tight">
-                {title}
+                Transformamos seu marketing em um sistema previsível de geração de clientes.
               </h1>
               
               <p className="text-white/90 mb-8 text-[18px] lg:text-[20px] leading-relaxed">
