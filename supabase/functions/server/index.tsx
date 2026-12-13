@@ -618,9 +618,38 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     article.slug = generateSlug(article.title);
     console.log('[Blog Generate] Slug generated:', article.slug);
 
+    // Step 1.7: Add related articles section
+    console.log('[Blog Generate] Step 1.7: Adding related articles section...');
+    
+    let relatedArticlesHTML = '';
+    if (existingArticles.length > 0) {
+      // Select up to 3 random articles
+      const shuffled = [...existingArticles].sort(() => 0.5 - Math.random());
+      const selectedArticles = shuffled.slice(0, Math.min(3, existingArticles.length));
+      
+      relatedArticlesHTML = `
+<div style="margin-top: 3rem; padding: 2rem; background-color: #f8f9fa; border-radius: 8px;">
+  <h2 style="font-family: Arial, sans-serif; font-weight: bold; margin-top: 0; margin-bottom: 1.5rem; color: #D72638;">Artigos Relacionados</h2>
+  <ul style="list-style: none; padding: 0; margin: 0;">
+    ${selectedArticles.map(a => `
+    <li style="margin-bottom: 1rem;">
+      <a href="/blog/${a.slug}" style="color: #1a1a1a; text-decoration: none; font-family: Arial, sans-serif; font-size: 1.1rem; display: block; padding: 0.75rem; background-color: white; border-radius: 4px; transition: all 0.2s;">
+        <strong>→</strong> ${a.title}
+      </a>
+    </li>
+    `).join('')}
+  </ul>
+</div>`;
+      console.log('[Blog Generate] Added', selectedArticles.length, 'related articles');
+    } else {
+      console.log('[Blog Generate] No existing articles found for related section');
+    }
+
+    // Add related articles before author signature
+    article.content += relatedArticlesHTML;
+
     // Add author signature
     article.content += `
-
 <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid #e5e5e5;">
   <p style="margin-bottom: 0.5rem;"><strong>Matheus Conti</strong></p>
   <p style="color: #666666; margin-bottom: 0;">CEO - Grupo Mercatta</p>
@@ -638,22 +667,22 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     
     // Create a detailed prompt for DALL-E based on the article theme
     const imagePromptMap: any = {
-      'marketing': 'A modern professional digital marketing workspace with people collaborating on laptops, analytics dashboards on screens, vibrant office environment, photorealistic style, high quality',
-      'ai': 'A futuristic artificial intelligence technology scene with neural networks, modern tech workspace, holographic displays, professional business setting, photorealistic style, high quality',
-      'entrepreneurship': 'A dynamic startup team meeting with entrepreneurs presenting ideas, modern office space, innovation and collaboration, professional business environment, photorealistic style, high quality',
-      'careers': 'A professional career development scene with people in business attire, modern office workspace, growth and success atmosphere, corporate environment, photorealistic style, high quality'
+      'marketing': 'A cinematic professional digital marketing workspace, team collaborating on laptops with analytics dashboards on large screens, modern bright office with glass walls, natural daylight, depth of field, realistic photography, 8k quality, professional color grading',
+      'ai': 'A cinematic futuristic artificial intelligence technology scene, neural networks visualization, modern tech workspace with holographic displays, blue ambient lighting, depth of field, realistic photography, 8k quality, cinematic color grading',
+      'entrepreneurship': 'A cinematic dynamic startup team meeting, entrepreneurs presenting innovative ideas on digital screens, modern sleek office space with natural light, depth of field, realistic photography, 8k quality, professional color grading',
+      'careers': 'A cinematic professional career development scene, business professionals in modern corporate environment, elegant office workspace with natural lighting, depth of field, realistic photography, 8k quality, cinematic color grading'
     };
     
     // Get the appropriate image prompt based on theme
-    let imagePrompt = imagePromptMap[theme] || 'A professional modern business workspace with people collaborating, bright office environment, photorealistic style, high quality';
+    let imagePrompt = imagePromptMap[theme] || 'A cinematic professional modern business workspace with people collaborating, bright office environment with natural lighting, depth of field, realistic photography, 8k quality, professional color grading';
     
     // Add variation to the prompt to ensure uniqueness
     const variations = [
-      'with natural lighting and glass windows',
-      'with diverse team members collaborating',
-      'with modern technology and equipment',
-      'with minimalist design and clean aesthetic',
-      'with energetic and dynamic atmosphere'
+      'morning golden hour lighting through large windows',
+      'diverse international team members in focus',
+      'ultra-modern minimalist Scandinavian design aesthetic',
+      'warm ambient lighting with bokeh background',
+      'dynamic composition with leading lines and symmetry'
     ];
     const randomVariation = variations[Math.floor(Math.random() * variations.length)];
     imagePrompt = `${imagePrompt} ${randomVariation}`;
