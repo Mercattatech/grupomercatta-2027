@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import '../../styles/phone-input.css';
+import { X } from 'lucide-react';
 
 interface PageHeroProps {
   title: string;
@@ -42,6 +43,7 @@ export function PageHero({
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -334,27 +336,44 @@ export function PageHero({
 
         {/* CTAs */}
         {primaryCta && (
-          <a
-            href="https://gmlink.mercatta.com.br/mercatta"
-            onClick={(e) => {
-              e.preventDefault();
-              const width = 900;
-              const height = 700;
-              const left = (window.screen.width - width) / 2;
-              const top = (window.screen.height - height) / 2;
-              window.open(
-                'https://gmlink.mercatta.com.br/mercatta',
-                'MercattaPopup',
-                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes,toolbar=no,menubar=no,location=no`
-              );
-            }}
+          <button
+            onClick={() => setIsModalOpen(true)}
             className="inline-flex items-center justify-center bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors shadow-xl hover:shadow-2xl"
           >
             {primaryCta.text}
             <ArrowRight className="ml-2" size={20} />
-          </a>
+          </button>
         )}
       </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div 
+            className="relative w-full max-w-6xl h-[85vh] bg-white rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-4 right-4 z-10 bg-white/90 hover:bg-white text-[#333333] rounded-full p-2 shadow-lg transition-all hover:scale-110"
+              aria-label="Fechar modal"
+            >
+              <X size={24} />
+            </button>
+
+            {/* Iframe */}
+            <iframe
+              src="https://gmlink.mercatta.com.br/mercatta"
+              className="w-full h-full border-0"
+              title="Mercatta"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Decorative Elements */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
