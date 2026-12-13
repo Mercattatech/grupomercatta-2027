@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router';
 import { Calendar, Clock, ArrowLeft, Share2 } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { MeetingForm } from '../components/meeting-form';

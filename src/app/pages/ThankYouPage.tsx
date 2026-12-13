@@ -1,5 +1,5 @@
 import { CheckCircle, Home, Calendar, Play, Award, ArrowRight, Users, Sparkles, BookOpen, Mic, Zap, Target } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useEffect } from 'react';
 
 export function ThankYouPage() {
