@@ -4,6 +4,7 @@ import { EventsCMS } from '../components/events-cms';
 import { ServicesCMS, ExponentialService } from '../components/services-cms';
 import ClientesAdmin from '../admin/clientes';
 import BlogAdmin from '../admin/blog';
+import { ChatBot } from '../components/ChatBot';
 import { ArrowLeft, Calendar, Briefcase, Image, FileText } from 'lucide-react';
 
 export function AdminPage() {
@@ -123,6 +124,9 @@ export function AdminPage() {
           <BlogAdmin />
         )}
       </div>
+      
+      {/* ChatBot SDR */}
+      <ChatBot />
     </div>
   );
 }

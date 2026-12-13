@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowLeft, Share2 } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { MeetingForm } from '../components/meeting-form';
+import { ChatBot } from '../components/ChatBot';
 
 interface BlogPost {
   id: string;
@@ -266,6 +267,9 @@ export default function BlogPostPage() {
           </div>
         </div>
       </article>
+
+      {/* ChatBot */}
+      <ChatBot />
     </div>
   );
 }

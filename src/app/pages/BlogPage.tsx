@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowRight, Search } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { ChatBot } from '../components/ChatBot';
 
 interface BlogPost {
   id: string;
@@ -172,6 +173,9 @@ export default function BlogPage() {
           )}
         </div>
       </section>
+
+      {/* ChatBot */}
+      <ChatBot />
     </div>
   );
 }
