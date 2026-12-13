@@ -6,6 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import * as auth from "./auth.tsx";
 import * as leads from "./leads.tsx";
 import * as events from "./events.tsx";
+import * as services from "./services.tsx";
 
 const app = new Hono();
 
@@ -1634,6 +1635,48 @@ app.post("/make-server-176c04f1/events/upload-image", async (c) => {
     console.error('Error uploading event image:', error);
     return c.json({ error: 'Upload failed' }, 500);
   }
+});
+
+// ============ SERVICES ENDPOINTS ============
+
+// ROTAS PÚBLICAS (sem autenticação)
+app.get("/make-server-176c04f1/services/public", services.getPublicServices);
+
+// ROTAS PROTEGIDAS (requerem autenticação)
+
+// Create service
+app.post("/make-server-176c04f1/services", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return services.createService(c);
+});
+
+// Get all services
+app.get("/make-server-176c04f1/services", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return services.getAllServices(c);
+});
+
+// Update service
+app.put("/make-server-176c04f1/services/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return services.updateService(c);
+});
+
+// Delete service
+app.delete("/make-server-176c04f1/services/:id", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return services.deleteService(c);
+});
+
+// Upload service image (protected)
+app.post("/make-server-176c04f1/services/upload-image", async (c) => {
+  const isAuth = await auth.verifyAuth(c);
+  if (!isAuth) return c.json({ error: "Não autenticado" }, 401);
+  return services.uploadServiceImage(c);
 });
 
 Deno.serve(app.fetch);

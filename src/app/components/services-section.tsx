@@ -60,14 +60,49 @@ export function ServicesSection() {
 
   // Load services from localStorage on mount
   useEffect(() => {
-    const savedServices = localStorage.getItem('mercatta-services');
-    if (savedServices) {
-      const parsed = JSON.parse(savedServices);
-      setExponentialServices(parsed.length > 0 ? parsed : defaultServices);
-    } else {
+    fetchPublicServices();
+  }, []);
+
+  const fetchPublicServices = async () => {
+    try {
+      const url = `${API_URL}/services/public`;
+      console.log('🔄 Buscando serviços de:', url);
+      
+      const response = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${publicAnonKey}`,
+          'apikey': publicAnonKey
+        }
+      });
+      
+      console.log('📡 Response status:', response.status);
+      
+      if (!response.ok) {
+        console.error('❌ Erro ao carregar serviços:', response.status);
+        const errorText = await response.text();
+        console.error('❌ Error body:', errorText);
+        // Em caso de erro, usar serviços padrão
+        setExponentialServices(defaultServices);
+        return;
+      }
+
+      const data = await response.json();
+      console.log('✅ Serviços carregados:', data);
+      
+      // Se não houver serviços no backend, usar os padrão
+      if (!data.services || data.services.length === 0) {
+        console.log('ℹ️ Nenhum serviço no backend, usando padrão');
+        setExponentialServices(defaultServices);
+        return;
+      }
+
+      setExponentialServices(data.services);
+    } catch (error) {
+      console.error('❌ Erro ao buscar serviços:', error);
+      // Em caso de erro, usar serviços padrão
       setExponentialServices(defaultServices);
     }
-  }, []);
+  };
 
   // Helper function to get fallback image URL based on service name
   const getFallbackImageUrl = (serviceName: string): string => {

@@ -8,6 +8,7 @@ import { LeadsManager } from '../components/LeadsManager';
 import { AnalyticsDashboard } from '../components/AnalyticsDashboard';
 import { UsersManager } from '../components/UsersManager';
 import { EventsManager } from '../components/EventsManager';
+import { ServicesManager } from '../components/ServicesManager';
 import { ChatBot } from '../components/ChatBot';
 import { ArrowLeft, Calendar, Briefcase, Image, FileText, Users, BarChart3, LogOut, UserCog } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -169,9 +170,7 @@ export function AdminPage() {
         {activeTab === 'analytics' && <AnalyticsDashboard />}
         {activeTab === 'users' && <UsersManager />}
         {activeTab === 'events' && <EventsManager />}
-        {activeTab === 'services' && (
-          <ServicesCMS services={services} onSave={handleSaveServices} />
-        )}
+        {activeTab === 'services' && <ServicesManager />}
         {activeTab === 'clients' && <ClientesAdmin />}
         {activeTab === 'blog' && <BlogAdmin />}
       </div>
