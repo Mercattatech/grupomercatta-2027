@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Eye, EyeOff, X } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 

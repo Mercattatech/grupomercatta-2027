@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Upload, Trash2, Edit2, X, CheckCircle, AlertCircle, Calendar, Clock, Eye } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye, EyeOff, Search, Calendar, X, Sparkles, Upload, CheckCircle, AlertCircle } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { ArticleGenerator } from '../components/article-generator';
-import ReactQuill from 'react-quill@2.0.0';
-import 'react-quill@2.0.0/dist/quill.snow.css';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 interface BlogPost {
   id: string;

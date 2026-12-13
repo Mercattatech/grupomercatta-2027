@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router';
 import { Navbar } from './components/navbar';
 import { AboutSection } from './components/about-section';
 import { ServicesSection } from './components/services-section';

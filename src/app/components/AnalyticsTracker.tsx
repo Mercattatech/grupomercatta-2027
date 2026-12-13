@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;

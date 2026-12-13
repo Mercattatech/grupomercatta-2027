@@ -82,7 +82,7 @@ export async function migrateServicesToBackend() {
     
     console.log(`✅ Migração concluída: ${successCount}/${services.length} serviços`);
     
-    return { success: true, migrated: true, total: services.length, success: successCount };
+    return { success: true, migrated: true, total: services.length, successCount: successCount };
   } catch (error) {
     console.error('❌ Erro na migração:', error);
     return { success: false, error };

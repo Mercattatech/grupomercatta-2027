@@ -1,17 +1,34 @@
 import { useState, useEffect } from 'react';
-import { Event } from '../components/events-list';
-import { EventsCMS } from '../components/events-cms';
-import { ServicesCMS, ExponentialService } from '../components/services-cms';
-import ClientesAdmin from '../admin/clientes';
-import BlogAdmin from '../admin/blog';
+import { Navbar } from '../components/navbar';
+import { Footer } from '../components/footer';
 import { LeadsManager } from '../components/LeadsManager';
-import { AnalyticsDashboard } from '../components/AnalyticsDashboard';
+import { AnalyticsManager } from '../components/AnalyticsManager';
+import BlogAdmin from '../admin/blog';
+import EventsAdmin from '../admin/eventos';
+import ServicesAdmin from '../admin/servicos';
+import ClientsAdmin from '../admin/clientes';
 import { UsersManager } from '../components/UsersManager';
-import { EventsManager } from '../components/EventsManager';
-import { ServicesManager } from '../components/ServicesManager';
 import { ChatBot } from '../components/ChatBot';
 import { ArrowLeft, Calendar, Briefcase, Image, FileText, Users, BarChart3, LogOut, UserCog } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
+
+interface Event {
+  id: string;
+  title: string;
+  date: string;
+  location: string;
+  description: string;
+  imageUrl: string;
+  category: 'workshop' | 'webinar' | 'networking';
+  status: 'upcoming' | 'ongoing' | 'completed';
+}
+
+interface ExponentialService {
+  id: string;
+  name: string;
+  desc: string;
+  imageUrl?: string;
+}
 
 export function AdminPage() {
   const [activeTab, setActiveTab] = useState<'leads' | 'analytics' | 'users' | 'events' | 'services' | 'clients' | 'blog'>('leads');
@@ -167,11 +184,11 @@ export function AdminPage() {
       {/* CMS Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'leads' && <LeadsManager />}
-        {activeTab === 'analytics' && <AnalyticsDashboard />}
+        {activeTab === 'analytics' && <AnalyticsManager />}
         {activeTab === 'users' && <UsersManager />}
-        {activeTab === 'events' && <EventsManager />}
-        {activeTab === 'services' && <ServicesManager />}
-        {activeTab === 'clients' && <ClientesAdmin />}
+        {activeTab === 'events' && <EventsAdmin />}
+        {activeTab === 'services' && <ServicesAdmin />}
+        {activeTab === 'clients' && <ClientsAdmin />}
         {activeTab === 'blog' && <BlogAdmin />}
       </div>
       

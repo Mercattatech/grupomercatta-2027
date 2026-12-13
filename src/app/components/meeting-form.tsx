@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Send } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 export function MeetingForm() {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, Check, X, Sparkles, Target, Share2, Search, Globe, Bot, Palette, TrendingUp, Mail } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { PageHero } from './page-hero';
 import { trackEvent } from './AnalyticsTracker';

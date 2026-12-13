@@ -1,7 +1,7 @@
-import { CheckCircle, ArrowRight, Sparkles } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 export function CtaSection() {
