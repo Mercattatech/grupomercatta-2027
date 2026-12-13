@@ -152,11 +152,11 @@ export function StatsSection() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
               {clients.map((client) => (
                 <div 
                   key={client.id} 
-                  className="flex items-center justify-center h-20 border border-[#e5e5e5] rounded-lg hover:border-[#D72638] transition-colors overflow-hidden bg-white p-2"
+                  className="flex items-center justify-center h-40 border border-[#e5e5e5] rounded-lg hover:border-[#D72638] transition-colors overflow-hidden bg-white p-4"
                   title={client.name}
                 >
                   <img 

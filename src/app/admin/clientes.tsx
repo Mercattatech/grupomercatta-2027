@@ -82,8 +82,8 @@ export default function ClientesAdmin() {
         setImageDimensions({ width: img.width, height: img.height });
         
         // Validate dimensions
-        if (img.width !== 500 || img.height !== 500) {
-          setError(`A imagem deve ter exatamente 500x500 pixels. Sua imagem: ${img.width}x${img.height}px`);
+        if (img.width !== 1000 || img.height !== 500) {
+          setError(`A imagem deve ter exatamente 1000x500 pixels. Sua imagem: ${img.width}x${img.height}px`);
         } else {
           setError('');
         }
@@ -102,8 +102,8 @@ export default function ClientesAdmin() {
       return;
     }
 
-    if (imageDimensions && (imageDimensions.width !== 500 || imageDimensions.height !== 500)) {
-      setError('A imagem deve ter exatamente 500x500 pixels');
+    if (imageDimensions && (imageDimensions.width !== 1000 || imageDimensions.height !== 500)) {
+      setError('A imagem deve ter exatamente 1000x500 pixels');
       return;
     }
 
@@ -229,7 +229,7 @@ export default function ClientesAdmin() {
 
             <div>
               <label className="block text-[#333333] mb-2">
-                Logo (500x500 pixels) *
+                Logo (1000x500 pixels) *
               </label>
               <div className="border-2 border-dashed border-[#e5e5e5] rounded-lg p-8 text-center hover:border-[#D72638] transition-colors">
                 <input
@@ -248,14 +248,14 @@ export default function ClientesAdmin() {
                       <img
                         src={imagePreview}
                         alt="Preview"
-                        className="max-w-[200px] max-h-[200px] object-contain border border-[#e5e5e5] rounded-lg"
+                        className="max-w-[400px] max-h-[200px] object-contain border border-[#e5e5e5] rounded-lg"
                       />
                       {imageDimensions && (
                         <div className="space-y-1">
-                          <p className={`text-sm ${imageDimensions.width === 500 && imageDimensions.height === 500 ? 'text-green-600' : 'text-red-600'}`}>
+                          <p className={`text-sm ${imageDimensions.width === 1000 && imageDimensions.height === 500 ? 'text-green-600' : 'text-red-600'}`}>
                             Dimensões: {imageDimensions.width}x{imageDimensions.height}px
                           </p>
-                          {(imageDimensions.width === 500 && imageDimensions.height === 500) && (
+                          {(imageDimensions.width === 1000 && imageDimensions.height === 500) && (
                             <p className="text-green-600 flex items-center justify-center gap-2">
                               <CheckCircle size={16} />
                               Dimensões corretas!
@@ -285,20 +285,20 @@ export default function ClientesAdmin() {
                         Clique para selecionar uma imagem
                       </p>
                       <p className="text-[#999999] text-sm">
-                        PNG, JPG ou WebP • Máximo 5MB • Exatamente 500x500 pixels
+                        PNG, JPG ou WebP • Máximo 5MB • Exatamente 1000x500 pixels
                       </p>
                     </>
                   )}
                 </label>
               </div>
               <p className="text-[#999999] text-sm mt-2">
-                ⚠️ Importante: A imagem deve ter exatamente 500x500 pixels para melhor qualidade
+                ⚠️ Importante: A imagem deve ter exatamente 1000x500 pixels (formato retangular horizontal) para melhor qualidade
               </p>
             </div>
 
             <button
               type="submit"
-              disabled={uploading || !selectedFile || !clientName.trim() || (imageDimensions !== null && (imageDimensions.width !== 500 || imageDimensions.height !== 500))}
+              disabled={uploading || !selectedFile || !clientName.trim() || (imageDimensions !== null && (imageDimensions.width !== 1000 || imageDimensions.height !== 500))}
               className="w-full bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors disabled:bg-[#CCCCCC] disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {uploading ? (
