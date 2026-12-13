@@ -115,7 +115,7 @@ export default function BlogPage() {
       <title>Blog - Grupo Mercatta | Marketing Digital e Educação</title>
       
       {/* Hero Section with Background Image */}
-      <section className="relative bg-gradient-to-br from-[#1a1a1a] to-[#000000] py-32 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#1a1a1a] to-[#000000] py-32">
         {/* Background Image Overlay */}
         <div 
           className="absolute inset-0 opacity-40"
@@ -149,7 +149,7 @@ export default function BlogPage() {
                 
                 {/* Suggestions Dropdown */}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-2xl border-2 border-[#D72638] max-h-80 overflow-y-auto z-50 animate-fadeIn">
+                  <div className="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-2xl border-2 border-[#D72638] max-h-80 overflow-y-auto animate-fadeIn" style={{ zIndex: 9999 }}>
                     <div className="p-2">
                       <div className="text-xs text-[#666666] px-3 py-2 border-b border-[#e5e5e5]">
                         {filteredPosts.length} {filteredPosts.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}
