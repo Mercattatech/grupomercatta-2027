@@ -121,7 +121,11 @@ app.use('*', logger(console.log));
 
 // Health check endpoint
 app.get("/make-server-176c04f1/health", (c) => {
-  return c.json({ status: "ok" });
+  return c.json({ 
+    status: "ok",
+    timestamp: new Date().toISOString(),
+    version: "2.0.1" // Updated to force reload
+  });
 });
 
 // Test endpoint for blog generate
