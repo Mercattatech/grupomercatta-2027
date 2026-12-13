@@ -1,0 +1,44 @@
+import { Navbar } from './components/navbar';
+import { AboutSection } from './components/about-section';
+import { ServicesSection } from './components/services-section';
+import { AcademySection } from './components/academy-section';
+import { PodcastSection } from './components/podcast-section';
+import { EventosSection } from './components/eventos-section';
+import { StatsSection } from './components/stats-section';
+import { MercattaOneSection } from './components/mercatta-one-section';
+import { CareersSection } from './components/careers-section';
+import { CtaSection } from './components/cta-section';
+import { Footer } from './components/footer';
+import { AdminPage } from './pages/AdminPage';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+function HomePage() {
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <main>
+        <AboutSection />
+        <ServicesSection />
+        <AcademySection />
+        <PodcastSection />
+        <EventosSection />
+        <StatsSection />
+        <MercattaOneSection />
+        <CareersSection />
+        <CtaSection />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

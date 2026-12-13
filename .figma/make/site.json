@@ -1,0 +1,25 @@
+{
+  "title": "Grupo Mercatta - Marketing | Automação | Vendas",
+  "description": "No Grupo Mercatta, performance não é promessa: é processo. Unimos marketing completo, automações, CRM e multicanal para criar operações comerciais mais inteligentes — com velocidade, controle e conversão. Da estratégia à execução, desenhamos funis, campanhas e rotinas de follow-up que geram crescimento consistente e escalável.",
+  "language": "Pt-br",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/.figma/make/favicon.png"
+  },
+  "openGraph": {
+    "image": "/.figma/make/social-image.png"
+  },
+  "analytics": {
+    "googleAnalyticsId": "G-8TM14Y4GTM"
+  },
+  "customScripts": {
+    "headStart": "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-KW8JN7R');</script>\n<!-- End Google Tag Manager -->",
+    "bodyStart": "<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-KW8JN7R\"\nheight=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->"
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
