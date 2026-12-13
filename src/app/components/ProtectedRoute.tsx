@@ -42,18 +42,23 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       }
 
       try {
-        window.__ADD_DEBUG_LOG__?.({
+        window.__ADD_DEBUG_LOG__?.(({
           type: 'request',
           method: 'GET',
           url: `${API_URL}/auth/verify`,
           headers: {
+            'Authorization': 'Bearer ' + publicAnonKey.substring(0, 30) + '...',
+            'apikey': publicAnonKey.substring(0, 30) + '...',
             'X-Auth-Token': token.substring(0, 30) + '...'
           },
           message: 'Verifying authentication token'
-        });
+        }));
         
         const response = await fetch(`${API_URL}/auth/verify`, {
           headers: {
+            'Authorization': `Bearer ${publicAnonKey}`,
+            'apikey': publicAnonKey,
+            'Content-Type': 'application/json',
             'X-Auth-Token': token
           }
         });
@@ -253,10 +258,6 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
               >
                 Esqueceu a senha?
               </button>
-
-              <p className="mt-6 text-xs text-center text-[#999999]">
-                Credenciais padrão: admin@mercatta.com.br / mercatta2026
-              </p>
             </form>
           </div>
         </div>

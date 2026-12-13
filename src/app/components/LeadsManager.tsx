@@ -4,7 +4,8 @@ import {
   Calendar, Mail, Phone, MessageSquare, ExternalLink, X,
   CheckCircle, AlertCircle, Users
 } from 'lucide-react';
-import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { projectId } from '../utils/supabase/info';
+import { getAuthHeaders } from '../utils/apiHeaders';
 import * as XLSX from 'xlsx';
 
 interface Lead {
@@ -49,20 +50,20 @@ export function LeadsManager() {
       const token = localStorage.getItem('admin_token');
       console.log('📊 Fetching leads with token:', token?.substring(0, 20) + '...');
       
-      window.__ADD_DEBUG_LOG__?.({
+      window.__ADD_DEBUG_LOG__?.(({
         type: 'request',
         method: 'GET',
         url: `${API_URL}/leads`,
         headers: {
+          'Authorization': 'Bearer (anon_key)...',
+          'apikey': '(anon_key)...',
           'X-Auth-Token': token?.substring(0, 30) + '...'
         },
         message: 'Fetching leads from server'
-      });
+      }));
       
       const response = await fetch(`${API_URL}/leads`, {
-        headers: {
-          'X-Auth-Token': token
-        }
+        headers: getAuthHeaders(token)
       });
 
       console.log('📊 Leads response status:', response.status);
@@ -157,17 +158,14 @@ export function LeadsManager() {
       const token = localStorage.getItem('admin_token');
       const response = await fetch(`${API_URL}/leads/send-webhook`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Auth-Token': token
-        },
+        headers: getAuthHeaders(token),
         body: JSON.stringify({ leadIds })
       });
 
       if (!response.ok) throw new Error('Erro ao enviar');
 
       const data = await response.json();
-      alert(`Enviado com sucesso!\n${data.summary.success} leads enviados\n${data.summary.error} erros`);
+      alert(`Enviado com sucesso!\\n${data.summary.success} leads enviados\\n${data.summary.error} erros`);
       
       // Recarregar leads
       fetchLeads();
