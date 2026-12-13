@@ -121,14 +121,11 @@ export function MercattaOneSection() {
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-8 border border-white/20">
                 <div className="text-center">
-                  <div className="text-white/80 mb-6">
-                    Teste grátis por 14 dias. Sem cartão de crédito.
-                  </div>
                   <a
                     href="#contato"
                     className="inline-block w-full bg-white text-[#D72638] px-8 py-4 rounded-lg hover:bg-white/90 transition-colors text-center"
                   >
-                    Começar teste grátis
+                    Fale com nosso time Agora
                   </a>
                 </div>
               </div>
