@@ -630,87 +630,82 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(7);
 
-    // Step 2: Download image from Unsplash
-    console.log('[Blog Generate] Step 2: Downloading image from Unsplash:', article.coverImageQuery);
+    // Step 2: Generate image with DALL-E 3
+    console.log('[Blog Generate] Step 2: Generating image with DALL-E 3...');
     
     let imageBuffer;
     let imageSuccess = false;
     
-    // Generate unique seeds for image variation
-    const imageSeed = `${timestamp}-${randomString}-${Math.random().toString(36).substring(2, 9)}`;
-    const randomPage = Math.floor(Math.random() * 10) + 1; // Random page 1-10
-    const randomOrientation = Math.random() > 0.5 ? 'landscape' : 'horizontal';
+    // Create a detailed prompt for DALL-E based on the article theme
+    const imagePromptMap: any = {
+      'marketing': 'A modern professional digital marketing workspace with people collaborating on laptops, analytics dashboards on screens, vibrant office environment, photorealistic style, high quality',
+      'ai': 'A futuristic artificial intelligence technology scene with neural networks, modern tech workspace, holographic displays, professional business setting, photorealistic style, high quality',
+      'entrepreneurship': 'A dynamic startup team meeting with entrepreneurs presenting ideas, modern office space, innovation and collaboration, professional business environment, photorealistic style, high quality',
+      'careers': 'A professional career development scene with people in business attire, modern office workspace, growth and success atmosphere, corporate environment, photorealistic style, high quality'
+    };
     
-    // Create variations of the search query for more diversity
-    const queryVariations = [
-      article.coverImageQuery,
-      `${article.coverImageQuery},modern`,
-      `${article.coverImageQuery},business`,
-      `${article.coverImageQuery},professional`,
-      `${article.coverImageQuery},office`,
-      `${article.coverImageQuery},workspace`
+    // Get the appropriate image prompt based on theme
+    let imagePrompt = imagePromptMap[theme] || 'A professional modern business workspace with people collaborating, bright office environment, photorealistic style, high quality';
+    
+    // Add variation to the prompt to ensure uniqueness
+    const variations = [
+      'with natural lighting and glass windows',
+      'with diverse team members collaborating',
+      'with modern technology and equipment',
+      'with minimalist design and clean aesthetic',
+      'with energetic and dynamic atmosphere'
     ];
+    const randomVariation = variations[Math.floor(Math.random() * variations.length)];
+    imagePrompt = `${imagePrompt} ${randomVariation}`;
     
-    // Select random variation
-    const selectedQuery = queryVariations[Math.floor(Math.random() * queryVariations.length)];
+    console.log('[Blog Generate] DALL-E prompt:', imagePrompt);
     
-    console.log('[Blog Generate] Using query variation:', selectedQuery, 'with seed:', imageSeed);
-    
-    // Try multiple Unsplash endpoints with heavy randomization
-    const unsplashUrls = [
-      // Method 1: Random with orientation and sig
-      `https://source.unsplash.com/1200x630/?${encodeURIComponent(selectedQuery)}&orientation=${randomOrientation}&sig=${imageSeed}`,
-      
-      // Method 2: Featured with random seed
-      `https://source.unsplash.com/featured/1200x630/?${encodeURIComponent(selectedQuery)}&${timestamp}&r=${Math.random()}`,
-      
-      // Method 3: Daily with unique timestamp
-      `https://source.unsplash.com/daily/1200x630/?${encodeURIComponent(selectedQuery)}&t=${Date.now()}`,
-      
-      // Method 4: Random with page number
-      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}&page=${randomPage}&sig=${randomString}`,
-      
-      // Method 5: Alternative query format
-      `https://source.unsplash.com/random/1200x630?${encodeURIComponent(selectedQuery)}&cachebust=${imageSeed}`,
-      
-      // Fallback: Generic business image with unique params
-      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop&auto=format&q=80&t=${imageSeed}`
-    ];
-    
-    for (let i = 0; i < unsplashUrls.length && !imageSuccess; i++) {
-      try {
-        console.log(`[Blog Generate] Attempting to download from URL ${i + 1}/${unsplashUrls.length}:`, unsplashUrls[i]);
-        
-        const imageResponse = await fetch(unsplashUrls[i], {
-          headers: {
-            'User-Agent': 'Grupo-Mercatta-Blog/1.0'
-          }
-        });
-        
-        if (imageResponse.ok) {
-          imageBuffer = await imageResponse.arrayBuffer();
-          console.log('[Blog Generate] Image downloaded successfully, size:', imageBuffer.byteLength);
-          imageSuccess = true;
-        } else {
-          console.log(`[Blog Generate] URL ${i + 1} failed with status:`, imageResponse.status);
-        }
-      } catch (error) {
-        console.error(`[Blog Generate] URL ${i + 1} error:`, error.message);
+    try {
+      const dalleResponse = await fetch('https://api.openai.com/v1/images/generations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'dall-e-3',
+          prompt: imagePrompt,
+          n: 1,
+          size: '1792x1024',
+          quality: 'standard',
+          style: 'natural'
+        })
+      });
+
+      if (!dalleResponse.ok) {
+        const errorData = await dalleResponse.text();
+        console.error('[Blog Generate] DALL-E API error:', dalleResponse.status, errorData);
+        throw new Error(`DALL-E API error: ${errorData}`);
       }
+
+      const dalleData = await dalleResponse.json();
+      const imageUrl = dalleData.data[0].url;
       
-      // Wait a bit before retry
-      if (!imageSuccess && i < unsplashUrls.length - 1) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log('[Blog Generate] DALL-E image URL generated:', imageUrl);
+      
+      // Download the image from DALL-E
+      const imageResponse = await fetch(imageUrl);
+      
+      if (imageResponse.ok) {
+        imageBuffer = await imageResponse.arrayBuffer();
+        console.log('[Blog Generate] Image downloaded successfully, size:', imageBuffer.byteLength);
+        imageSuccess = true;
+      } else {
+        console.log('[Blog Generate] Failed to download DALL-E image, status:', imageResponse.status);
       }
+    } catch (error) {
+      console.error('[Blog Generate] DALL-E generation error:', error.message);
     }
     
     if (!imageSuccess || !imageBuffer) {
-      console.error('[Blog Generate] All Unsplash URLs failed, using placeholder image');
-      
-      // Create a simple placeholder image data (1x1 red pixel as fallback)
-      // In production, you'd want to use a proper placeholder service
+      console.error('[Blog Generate] Failed to generate image with DALL-E');
       return c.json({ 
-        error: 'Failed to download cover image from Unsplash. Please try again or the service may be temporarily unavailable.' 
+        error: 'Failed to generate cover image with AI. Please try again.' 
       }, 500);
     }
 
