@@ -1511,6 +1511,59 @@ app.post("/make-server-176c04f1/debug/test-hash", async (c) => {
   }
 });
 
+// Debug endpoint - criar admin com credenciais específicas (EMERGÊNCIA)
+app.post("/make-server-176c04f1/debug/force-create-admin", async (c) => {
+  try {
+    const { email, password } = await c.req.json();
+    
+    if (!email || !password) {
+      return c.json({ error: "Email e senha são obrigatórios" }, 400);
+    }
+    
+    // Gerar hash
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    const hashedPassword = Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+    
+    // Criar/sobrescrever admin
+    await kv.set(`user_${email}`, {
+      email: email,
+      password: hashedPassword,
+      role: "admin",
+      createdAt: new Date().toISOString()
+    });
+    
+    // Verificar
+    const admin = await kv.get(`user_${email}`);
+    
+    // Testar login imediatamente
+    const testHash = await crypto.subtle.digest("SHA-256", encoder.encode(password));
+    const testHashHex = Array.from(new Uint8Array(testHash))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+    
+    return c.json({
+      success: true,
+      message: `Admin criado: ${email}`,
+      admin: {
+        email: admin?.email,
+        role: admin?.role,
+        createdAt: admin?.createdAt
+      },
+      verification: {
+        storedHash: admin?.password?.substring(0, 30) + '...',
+        testHash: testHashHex.substring(0, 30) + '...',
+        match: admin?.password === testHashHex
+      }
+    });
+  } catch (error) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
 // Login
 app.post("/make-server-176c04f1/auth/login", auth.login);
 
