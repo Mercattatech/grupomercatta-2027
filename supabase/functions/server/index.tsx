@@ -603,20 +603,50 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     console.log('[Blog Generate] Step 2: Downloading image from Unsplash:', article.coverImageQuery);
     
     let imageBuffer;
-    try {
-      const unsplashUrl = `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`;
-      const imageResponse = await fetch(unsplashUrl);
-      
-      if (!imageResponse.ok) {
-        console.error('[Blog Generate] Unsplash error:', imageResponse.status);
-        return c.json({ error: `Failed to download cover image: ${imageResponse.status}` }, 500);
+    let imageSuccess = false;
+    
+    // Try multiple Unsplash endpoints with retry
+    const unsplashUrls = [
+      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`,
+      `https://source.unsplash.com/random/1200x630/?${encodeURIComponent(article.coverImageQuery)}`,
+      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop` // Fallback generic business image
+    ];
+    
+    for (let i = 0; i < unsplashUrls.length && !imageSuccess; i++) {
+      try {
+        console.log(`[Blog Generate] Attempting to download from URL ${i + 1}/${unsplashUrls.length}:`, unsplashUrls[i]);
+        
+        const imageResponse = await fetch(unsplashUrls[i], {
+          headers: {
+            'User-Agent': 'Grupo-Mercatta-Blog/1.0'
+          }
+        });
+        
+        if (imageResponse.ok) {
+          imageBuffer = await imageResponse.arrayBuffer();
+          console.log('[Blog Generate] Image downloaded successfully, size:', imageBuffer.byteLength);
+          imageSuccess = true;
+        } else {
+          console.log(`[Blog Generate] URL ${i + 1} failed with status:`, imageResponse.status);
+        }
+      } catch (error) {
+        console.error(`[Blog Generate] URL ${i + 1} error:`, error.message);
       }
-
-      imageBuffer = await imageResponse.arrayBuffer();
-      console.log('[Blog Generate] Image downloaded, size:', imageBuffer.byteLength);
-    } catch (error) {
-      console.error('[Blog Generate] Image download error:', error);
-      return c.json({ error: `Failed to download image: ${error.message}` }, 500);
+      
+      // Wait a bit before retry
+      if (!imageSuccess && i < unsplashUrls.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+    }
+    
+    if (!imageSuccess || !imageBuffer) {
+      console.error('[Blog Generate] All Unsplash URLs failed, using placeholder image');
+      
+      // Create a simple placeholder image data (1x1 red pixel as fallback)
+      // In production, you'd want to use a proper placeholder service
+      return c.json({ 
+        error: 'Failed to download cover image from Unsplash. Please try again or the service may be temporarily unavailable.' 
+      }, 500);
     }
 
     // Step 3: Upload image to Supabase
