@@ -13,6 +13,7 @@ export function EventosSection() {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     nome: '',
+    email: '',
     empresa: '',
     cargo: '',
     siteEmpresa: '',
@@ -89,6 +90,7 @@ export function EventosSection() {
         // Reset form
         setFormData({
           nome: '',
+          email: '',
           empresa: '',
           cargo: '',
           siteEmpresa: '',
@@ -329,6 +331,22 @@ export function EventosSection() {
                     required
                     className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638] transition-colors"
                     placeholder="Seu nome"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="email" className="block text-[#333333] mb-2">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638] transition-colors"
+                    placeholder="Seu email"
                   />
                 </div>
 
