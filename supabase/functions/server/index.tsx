@@ -3,6 +3,8 @@ import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
 import * as kv from "./kv_store.tsx";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import * as auth from "./auth.tsx";
+import * as leads from "./leads.tsx";
 
 const app = new Hono();
 
@@ -1372,5 +1374,59 @@ app.get("/make-server-176c04f1/chat/:conversationId", async (c) => {
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });
+
+// ============ AUTHENTICATION ENDPOINTS ============
+
+// Initialize admin user on startup
+auth.initializeAdmin();
+
+// Login
+app.post("/make-server-176c04f1/auth/login", auth.login);
+
+// Logout
+app.post("/make-server-176c04f1/auth/logout", auth.logout);
+
+// Change password (protected)
+app.post("/make-server-176c04f1/auth/change-password", auth.requireAuth, auth.changePassword);
+
+// Request password reset
+app.post("/make-server-176c04f1/auth/reset-password", auth.resetPassword);
+
+// Confirm password reset
+app.post("/make-server-176c04f1/auth/confirm-reset", auth.confirmReset);
+
+// Verify token (check if authenticated)
+app.get("/make-server-176c04f1/auth/verify", async (c) => {
+  const isAuthenticated = await auth.verifyAuth(c);
+  return c.json({ authenticated: isAuthenticated });
+});
+
+// ============ LEADS ENDPOINTS ============
+
+// Create lead (public - from forms)
+app.post("/make-server-176c04f1/leads", leads.createLead);
+
+// Get all leads (protected)
+app.get("/make-server-176c04f1/leads", auth.requireAuth, leads.getLeads);
+
+// Get single lead (protected)
+app.get("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.getLead);
+
+// Update lead (protected)
+app.put("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.updateLead);
+
+// Delete lead (protected)
+app.delete("/make-server-176c04f1/leads/:id", auth.requireAuth, leads.deleteLead);
+
+// Send lead(s) to webhook (protected)
+app.post("/make-server-176c04f1/leads/send-webhook", auth.requireAuth, leads.sendToWebhook);
+
+// ============ ANALYTICS ENDPOINTS ============
+
+// Track event (public)
+app.post("/make-server-176c04f1/analytics/track", leads.trackEvent);
+
+// Get analytics (protected)
+app.get("/make-server-176c04f1/analytics/stats", auth.requireAuth, leads.getAnalytics);
 
 Deno.serve(app.fetch);
