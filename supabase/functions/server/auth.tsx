@@ -41,18 +41,25 @@ export async function login(c: Context) {
   try {
     const { email, password } = await c.req.json();
     
+    console.log(`🔐 Login attempt for: ${email}`);
+    
     if (!email || !password) {
       return c.json({ error: "Email e senha são obrigatórios" }, 400);
     }
 
     const user = await kv.get(`${USERS_PREFIX}${email}`);
     if (!user) {
+      console.log(`❌ User not found: ${email}`);
       return c.json({ error: "Credenciais inválidas" }, 401);
     }
 
     const hashedPassword = await hashPassword(password);
     
-    if (user.email === email && user.password === hashedPassword) {
+    console.log(`🔍 Comparing passwords for ${email}`);
+    console.log(`   Stored hash: ${user.password.substring(0, 20)}...`);
+    console.log(`   Input hash:  ${hashedPassword.substring(0, 20)}...`);
+    
+    if (user.password === hashedPassword) {
       // Gerar token simples (em produção, use JWT)
       const token = await hashPassword(`${email}${Date.now()}`);
       
@@ -63,6 +70,8 @@ export async function login(c: Context) {
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24h
       });
 
+      console.log(`✅ Login successful for: ${email}`);
+
       return c.json({ 
         success: true, 
         token,
@@ -70,9 +79,10 @@ export async function login(c: Context) {
       });
     }
 
+    console.log(`❌ Invalid password for: ${email}`);
     return c.json({ error: "Credenciais inválidas" }, 401);
   } catch (error) {
-    console.error("Erro no login:", error);
+    console.error("❌ Erro no login:", error);
     return c.json({ error: "Erro ao fazer login" }, 500);
   }
 }

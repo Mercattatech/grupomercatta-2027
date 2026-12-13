@@ -141,7 +141,7 @@ export function LoginPage() {
         {/* Footer Info */}
         <div className="mt-6 text-center">
           <p className="text-[#666666] text-sm">
-            Credenciais padrão: admin@mercatta.com.br / Mercatta@2026
+            Credenciais padrão: admin@mercatta.com.br / mercatta2026
           </p>
         </div>
       </div>

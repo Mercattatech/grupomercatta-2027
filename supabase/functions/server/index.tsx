@@ -1380,6 +1380,22 @@ app.get("/make-server-176c04f1/chat/:conversationId", async (c) => {
 // Initialize admin user on startup
 auth.initializeAdmin();
 
+// Debug endpoint - verificar admin (REMOVER EM PRODUÇÃO)
+app.get("/make-server-176c04f1/debug/check-admin", async (c) => {
+  try {
+    const admin = await kv.get("user_admin@mercatta.com.br");
+    return c.json({ 
+      exists: !!admin,
+      email: admin?.email,
+      hasPassword: !!admin?.password,
+      role: admin?.role,
+      createdAt: admin?.createdAt
+    });
+  } catch (error) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
 // Login
 app.post("/make-server-176c04f1/auth/login", auth.login);
 
