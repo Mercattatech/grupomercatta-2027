@@ -453,6 +453,18 @@
       "npm:react-hook-form@7.55.0/*": [
         "./node_modules/react-hook-form-7.55.0/*"
       ],
+      "react-quill@2.0.0": [
+        "./node_modules/react-quill-2.0.0"
+      ],
+      "react-quill@2.0.0/*": [
+        "./node_modules/react-quill-2.0.0/*"
+      ],
+      "npm:react-quill@2.0.0": [
+        "./node_modules/react-quill-2.0.0"
+      ],
+      "npm:react-quill@2.0.0/*": [
+        "./node_modules/react-quill-2.0.0/*"
+      ],
       "react-resizable-panels@2.1.7": [
         "./node_modules/react-resizable-panels-2.1.7"
       ],
