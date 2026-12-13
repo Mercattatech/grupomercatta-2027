@@ -14,16 +14,31 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 );
 
-// IMPORTANTE: Desabilitar validação JWT automática do Supabase
-// Interceptar requisições ANTES do Supabase validar JWT
+// IMPORTANTE: CORS Headers customizado - aplicar ANTES de tudo
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*', // Em produção, use 'https://www.grupomercatta.com.br'
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Auth-Token, apikey, x-client-info',
+  'Access-Control-Max-Age': '600',
+};
+
+// Middleware CORS customizado - FORÇAR headers em TODAS as respostas
 app.use('*', async (c, next) => {
-  // Log para debug
-  const path = c.req.path;
-  const method = c.req.method;
-  console.log(`🌐 Request: ${method} ${path}`);
-  
-  // Passar adiante sem validação JWT
+  // Se for OPTIONS, responder imediatamente
+  if (c.req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: corsHeaders
+    });
+  }
+
+  // Processar requisição
   await next();
+
+  // FORÇAR headers CORS na resposta (sobrescrever se necessário)
+  Object.entries(corsHeaders).forEach(([key, value]) => {
+    c.res.headers.set(key, value);
+  });
 });
 
 // Create storage bucket on startup
@@ -80,29 +95,6 @@ initializeStorage();
 
 // Enable logger
 app.use('*', logger(console.log));
-
-// Enable CORS for all routes and methods
-app.use(
-  "/*",
-  cors({
-    origin: "*",
-    allowHeaders: ["Content-Type", "Authorization", "X-Auth-Token"],
-    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    exposeHeaders: ["Content-Length"],
-    maxAge: 600,
-    credentials: false,
-  }),
-);
-
-// Explicitly handle OPTIONS for preflight
-app.options('*', (c) => {
-  return c.text('', 200, {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Auth-Token',
-    'Access-Control-Max-Age': '600',
-  });
-});
 
 // Health check endpoint
 app.get("/make-server-176c04f1/health", (c) => {
