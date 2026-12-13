@@ -3,6 +3,7 @@ import { ArrowRight, Check, X, Sparkles, Target, Share2, Search, Globe, Bot, Pal
 import { useNavigate } from 'react-router-dom';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { PageHero } from './page-hero';
+import { trackEvent } from './AnalyticsTracker';
 
 export interface ExponentialService {
   id?: string;
@@ -98,6 +99,12 @@ export function ServicesSection() {
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
   const handleContractClick = (serviceName: string) => {
+    // Track service click
+    trackEvent('service_click', { 
+      service: serviceName,
+      page: '/servicos'
+    });
+    
     setSelectedService(serviceName);
     setIsModalOpen(true);
     setStatusMessage('');

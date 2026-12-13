@@ -15,6 +15,7 @@ import { LoginPage } from './pages/LoginPage';
 import { ThankYouPage } from './pages/ThankYouPage';
 import { RecuperarSenhaPage } from './pages/RecuperarSenhaPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AnalyticsTracker } from './components/AnalyticsTracker';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
@@ -43,6 +44,7 @@ function HomePage() {
 export default function App() {
   return (
     <BrowserRouter>
+      <AnalyticsTracker />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route 

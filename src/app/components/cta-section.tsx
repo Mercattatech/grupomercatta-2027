@@ -1,7 +1,16 @@
-import { CheckCircle, ArrowRight } from 'lucide-react';
+import { CheckCircle, ArrowRight, Sparkles } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 export function CtaSection() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
+
   const benefits = [
     'Análise completa da sua presença digital',
     'Identificação de oportunidades de crescimento',
@@ -10,6 +19,57 @@ export function CtaSection() {
     'Benchmarking com seu mercado',
     'Relatório detalhado por e-mail'
   ];
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get('name') as string;
+    
+    const payload = {
+      name,
+      email: formData.get('email'),
+      phone: formData.get('phone'),
+      message: `Website: ${formData.get('website') || 'Não informado'}`,
+      service: 'Diagnóstico Gratuito',
+      source: 'form_contact'
+    };
+
+    try {
+      // Enviar para a API de leads
+      const response = await fetch(`${API_URL}/leads`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${publicAnonKey}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error('Erro ao enviar');
+
+      // Enviar também para o webhook N8N
+      await fetch('https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          origem: 'site_mercatta_diagnostico',
+          createdAt: new Date().toISOString()
+        })
+      });
+
+      // Redirecionar para página de obrigado
+      navigate('/obrigado', { state: { name, service: 'Diagnóstico Gratuito' } });
+    } catch (error) {
+      console.error(error);
+      setError('Erro ao enviar. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section id="diagnostico" className="bg-white py-20">
@@ -41,7 +101,7 @@ export function CtaSection() {
 
               {/* Form */}
               <div className="bg-white p-8 rounded-xl shadow-sm border border-[#e5e5e5]">
-                <form className="space-y-4">
+                <form className="space-y-4" onSubmit={handleSubmit}>
                   <div>
                     <label htmlFor="name" className="block text-[#333333] mb-2">
                       Nome completo
@@ -49,8 +109,10 @@ export function CtaSection() {
                     <input
                       type="text"
                       id="name"
+                      name="name"
                       className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
                       placeholder="Seu nome"
+                      required
                     />
                   </div>
                   <div>
@@ -60,8 +122,10 @@ export function CtaSection() {
                     <input
                       type="email"
                       id="email"
+                      name="email"
                       className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
                       placeholder="seu@email.com"
+                      required
                     />
                   </div>
                   <div>
@@ -71,8 +135,10 @@ export function CtaSection() {
                     <input
                       type="tel"
                       id="phone"
+                      name="phone"
                       className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
                       placeholder="(00) 00000-0000"
+                      required
                     />
                   </div>
                   <div>
@@ -82,6 +148,7 @@ export function CtaSection() {
                     <input
                       type="text"
                       id="website"
+                      name="website"
                       className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
                       placeholder="www.seusite.com.br"
                     />
@@ -89,10 +156,18 @@ export function CtaSection() {
                   <button
                     type="submit"
                     className="w-full bg-[#D72638] text-white px-8 py-4 rounded-lg hover:bg-[#B71C1C] transition-colors flex items-center justify-center gap-2"
+                    disabled={loading}
                   >
-                    Receber diagnóstico gratuito
-                    <ArrowRight size={20} />
+                    {loading ? (
+                      <Sparkles size={20} className="animate-spin" />
+                    ) : (
+                      <>
+                        Receber diagnóstico gratuito
+                        <ArrowRight size={20} />
+                      </>
+                    )}
                   </button>
+                  {error && <p className="text-[#FF0000] text-center">{error}</p>}
                   <p className="text-[#999999] text-center">
                     Resposta em até 24 horas úteis
                   </p>

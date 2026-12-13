@@ -88,8 +88,43 @@ export function ChatBot() {
 
       setMessages(prev => [...prev, assistantMessage]);
 
-      // If conversation is complete, show success message
-      if (data.conversationComplete) {
+      // If conversation is complete, save lead and show success message
+      if (data.conversationComplete && data.leadData) {
+        // Salvar lead na API
+        try {
+          const leadPayload = {
+            name: data.leadData.name,
+            email: data.leadData.email,
+            phone: data.leadData.phone,
+            whatsapp: data.leadData.phone,
+            service: data.leadData.service || 'Chat SDR',
+            message: data.leadData.message || 'Lead capturado via Chat SDR',
+            source: 'sdr_chat'
+          };
+
+          await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-176c04f1/leads`, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${publicAnonKey}`
+            },
+            body: JSON.stringify(leadPayload)
+          });
+
+          // Enviar também para webhook N8N
+          await fetch('https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...leadPayload,
+              origem: 'site_mercatta_sdr_chat',
+              createdAt: new Date().toISOString()
+            })
+          });
+        } catch (error) {
+          console.error('Erro ao salvar lead do chat:', error);
+        }
+
         setTimeout(() => {
           const finalMessage: Message = {
             role: 'assistant',

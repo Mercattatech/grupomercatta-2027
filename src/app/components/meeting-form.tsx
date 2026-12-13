@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Send } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 export function MeetingForm() {
   const [name, setName] = useState('');
@@ -11,8 +13,10 @@ export function MeetingForm() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const WEBHOOK_URL = 'https://n8nwebhook.mercattatech.com.br/webhook/33b83177-b68a-471b-a069-0e256c6cb1ba';
+  const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,39 +24,45 @@ export function MeetingForm() {
     setError('');
     setSuccess(false);
 
+    const payload = {
+      name,
+      email,
+      phone,
+      whatsapp: phone,
+      service: `Agendamento de Reunião - ${preferredDate}`,
+      message: `Empresa: ${company || 'Não informado'}\nMensagem: ${message || 'Não informado'}\nData Preferida: ${preferredDate}`,
+      source: 'form_meeting'
+    };
+
     try {
-      const response = await fetch(WEBHOOK_URL, {
+      // Enviar para a API de leads
+      const response = await fetch(`${API_URL}/leads`, {
         method: 'POST',
-        mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/json'
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${publicAnonKey}`
         },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error('Erro ao enviar');
+
+      // Enviar também para o webhook N8N
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name,
-          email,
-          phone,
-          company,
-          message,
-          preferredDate,
-          source: 'Blog Article - Meeting Request',
-          timestamp: new Date().toISOString()
+          ...payload,
+          origem: 'site_mercatta_agendamento',
+          createdAt: new Date().toISOString()
         })
       });
 
-      // Com no-cors, a resposta será sempre opaque, então consideramos sucesso
-      setSuccess(true);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setCompany('');
-      setMessage('');
-      setPreferredDate('');
-
-      setTimeout(() => setSuccess(false), 5000);
+      // Redirecionar para página de obrigado
+      navigate('/obrigado', { state: { name, service: 'Agendamento de Reunião' } });
     } catch (err: any) {
       console.error('Form submission error:', err);
       setError('Erro ao enviar. Por favor, tente novamente.');
-    } finally {
       setLoading(false);
     }
   };
