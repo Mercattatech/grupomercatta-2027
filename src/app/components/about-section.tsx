@@ -12,7 +12,7 @@ export function AboutSection() {
         description="Somos mais que uma agência. Somos um ecossistema completo de marketing digital, tecnologia e educação comprometido com o crescimento sustentável dos nossos clientes."
         backgroundImage="https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3Jwb3JhdGUlMjB0ZWFtJTIwbWVldGluZ3xlbnwxfHx8fDE3NjIzNzM3ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
         primaryCta={{ text: 'Conheça nossa história', href: '#historia' }}
-        secondaryCta={{ text: 'Fale com a gente', href: '#contato' }}
+        showContactForm={true}
       />
 
       {/* Content */}
