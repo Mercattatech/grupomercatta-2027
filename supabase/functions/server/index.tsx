@@ -1483,6 +1483,34 @@ app.post("/make-server-176c04f1/debug/recreate-admin", async (c) => {
   }
 });
 
+// Debug endpoint - testar hash de senha
+app.post("/make-server-176c04f1/debug/test-hash", async (c) => {
+  try {
+    const { password } = await c.req.json();
+    
+    // Gerar hash da senha fornecida
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    const hashHex = Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+    
+    // Buscar admin
+    const admin = await kv.get("user_admin@grupomercatta.com.br");
+    
+    return c.json({
+      inputPassword: password,
+      inputHash: hashHex,
+      storedHash: admin?.password,
+      match: admin?.password === hashHex,
+      adminExists: !!admin
+    });
+  } catch (error) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
 // Login
 app.post("/make-server-176c04f1/auth/login", auth.login);
 

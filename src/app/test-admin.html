@@ -94,9 +94,40 @@
       }
     }
     
+    async function testHash() {
+      console.log('🔑 Testing password hash...');
+      
+      const password = document.getElementById('hash-password').value;
+      
+      try {
+        const response = await fetch(`${API_URL}/debug/test-hash`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${publicAnonKey}`
+          },
+          body: JSON.stringify({ password })
+        });
+        
+        const data = await response.json();
+        console.log('✅ Hash test result:', data);
+        
+        const color = data.match ? 'green' : 'red';
+        document.getElementById('hash-result').innerHTML = `
+          <pre style="color: ${color};">${JSON.stringify(data, null, 2)}</pre>
+        `;
+      } catch (error) {
+        console.error('❌ Error testing hash:', error);
+        document.getElementById('hash-result').innerHTML = `
+          <pre style="color: red;">Error: ${error.message}</pre>
+        `;
+      }
+    }
+    
     window.checkAdmin = checkAdmin;
     window.testLogin = testLogin;
     window.recreateAdmin = recreateAdmin;
+    window.testHash = testHash;
     
     // Auto-check on load
     window.addEventListener('load', checkAdmin);
@@ -164,6 +195,15 @@
     <h2>3. Recreate Admin</h2>
     <button onclick="recreateAdmin()">Recreate Admin</button>
     <div id="recreate-result"></div>
+  </div>
+  
+  <div class="section">
+    <h2>4. Test Password Hash</h2>
+    <div>
+      <input type="password" id="hash-password" value="mercatta2026" placeholder="Password">
+      <button onclick="testHash()">Test Hash</button>
+    </div>
+    <div id="hash-result"></div>
   </div>
 </body>
 </html>
