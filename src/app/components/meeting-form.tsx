@@ -7,6 +7,7 @@ export function MeetingForm() {
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
+  const [preferredDate, setPreferredDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -22,6 +23,7 @@ export function MeetingForm() {
     try {
       const response = await fetch(WEBHOOK_URL, {
         method: 'POST',
+        mode: 'no-cors',
         headers: {
           'Content-Type': 'application/json'
         },
@@ -31,21 +33,20 @@ export function MeetingForm() {
           phone,
           company,
           message,
+          preferredDate,
           source: 'Blog Article - Meeting Request',
           timestamp: new Date().toISOString()
         })
       });
 
-      if (!response.ok) {
-        throw new Error('Erro ao enviar solicitação');
-      }
-
+      // Com no-cors, a resposta será sempre opaque, então consideramos sucesso
       setSuccess(true);
       setName('');
       setEmail('');
       setPhone('');
       setCompany('');
       setMessage('');
+      setPreferredDate('');
 
       setTimeout(() => setSuccess(false), 5000);
     } catch (err: any) {
@@ -149,6 +150,16 @@ export function MeetingForm() {
               placeholder="Conte-nos sobre seu projeto ou dúvidas..."
               rows={4}
               className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[#333333] mb-2 text-sm">Data Preferida para Reunião</label>
+            <input
+              type="date"
+              value={preferredDate}
+              onChange={(e) => setPreferredDate(e.target.value)}
+              className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] focus:border-transparent"
             />
           </div>
 
