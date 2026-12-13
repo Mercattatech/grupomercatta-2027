@@ -529,9 +529,16 @@ INSTRUÇÕES DE CONTEÚDO:
 - SEMPRE termine com uma seção "Conclusão"
 - NÃO inclua saudações ou despedidas (isso será adicionado depois)
 - Tamanho: 1500-2000 palavras
-- SEMPRE retorne JSON válido no formato especificado`;
+- SEMPRE retorne JSON válido no formato especificado
 
-    const userPrompt = `Crie um artigo completo sobre: "${randomPrompt}"
+INSTRUÇÕES ESPECIAIS PARA COVERIMAGEQUERY:
+- Para artigos de Marketing Digital, use termos como: "digital marketing strategy", "social media team", "seo analytics dashboard", "content marketing workspace"
+- Para artigos de IA, use termos como: "artificial intelligence technology", "ai neural network", "machine learning code", "chatbot interface"
+- Para artigos de Empreendedorismo, use termos como: "entrepreneur presentation", "startup team meeting", "business planning workspace", "startup office"
+- Para artigos de Carreiras, use termos como: "professional career growth", "job interview success", "remote work professional", "career development training"
+- SEMPRE use 2-3 palavras específicas em inglês que representem EXATAMENTE a essência visual do artigo`;
+
+    const userPrompt = `Crie um artigo completo sobre: \"${randomPrompt}\"
 
 Tema: ${selectedTheme.name}
 
@@ -539,11 +546,11 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
 {
   "title": "Título atrativo e otimizado para SEO (máx 60 caracteres)",
   "excerpt": "Resumo do artigo em 1-2 frases (máx 160 caracteres)",
-  "content": "HTML completo do artigo com <h2>, <h3>, <p>, <ul>, <ol>, <strong>, etc. Bem estruturado e longo (1500-2000 palavras)",
+  "content": "HTML completo do artigo com <h2>, <h3>, <p>, <ul>, <ol>, <strong>, etc. Bem estruturado e longo (1500-2000 palavras). IMPORTANTE: Adicione margin-top: 1.5rem após cada <h2> e <h3>, e margin-bottom: 1rem em cada <p>",
   "metaTitle": "Título SEO otimizado (50-60 caracteres)",
   "metaDescription": "Meta descrição para Google (150-160 caracteres)",
   "keywords": ["palavra1", "palavra2", "palavra3", "palavra4", "palavra5"],
-  "coverImageQuery": "Termo de busca para imagem no Unsplash (2-3 palavras em inglês)"
+  "coverImageQuery": "2-3 palavras específicas em inglês que representem perfeitamente o tema visual do artigo (ex: 'digital marketing team', 'ai technology screen', 'entrepreneur presentation', 'career professional workspace')"
 }`;
 
     let aiResponse;

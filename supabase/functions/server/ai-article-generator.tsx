@@ -115,7 +115,7 @@ INSTRUÇÕES:
 - Tamanho: 1500-2000 palavras
 - SEMPRE retorne JSON válido no formato especificado`;
 
-  const userPrompt = `Crie um artigo completo sobre: "${randomPrompt}"
+  const userPrompt = `Crie um artigo completo sobre: \"${randomPrompt}\"
 
 Tema: ${theme.name}
 
@@ -123,11 +123,11 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
 {
   "title": "Título atrativo e otimizado para SEO (máx 60 caracteres)",
   "excerpt": "Resumo do artigo em 1-2 frases (máx 160 caracteres)",
-  "content": "HTML completo do artigo com <h2>, <h3>, <p>, <ul>, <ol>, <strong>, etc. Bem estruturado e longo (1500-2000 palavras)",
+  "content": "HTML completo do artigo com <h2>, <h3>, <p>, <ul>, <ol>, <strong>, etc. Bem estruturado e longo (1500-2000 palavras). IMPORTANTE: Adicione margin-top: 1.5rem após cada <h2> e <h3>, e margin-bottom: 1rem em cada <p>",
   "metaTitle": "Título SEO otimizado (50-60 caracteres)",
   "metaDescription": "Meta descrição para Google (150-160 caracteres)",
   "keywords": ["palavra1", "palavra2", "palavra3", "palavra4", "palavra5"],
-  "coverImageQuery": "Termo de busca para imagem no Unsplash (2-3 palavras em inglês)"
+  "coverImageQuery": "2-3 palavras específicas em inglês que representem perfeitamente o tema visual do artigo (ex: 'digital marketing team', 'ai technology screen', 'entrepreneur presentation', 'career professional workspace')"
 }`;
 
   try {
