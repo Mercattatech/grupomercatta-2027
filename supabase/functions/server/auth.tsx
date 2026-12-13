@@ -18,10 +18,18 @@ async function hashPassword(password: string): Promise<string> {
 // Inicializar admin padrão se não existir
 export async function initializeAdmin() {
   try {
-    const existingAdmin = await kv.get(`${USERS_PREFIX}${DEFAULT_ADMIN_EMAIL}`);
+    console.log('🔧 Initializing admin...');
+    const adminKey = `${USERS_PREFIX}${DEFAULT_ADMIN_EMAIL}`;
+    console.log(`🔧 Admin key: ${adminKey}`);
+    
+    const existingAdmin = await kv.get(adminKey);
+    
     if (!existingAdmin) {
+      console.log('🔧 Admin not found, creating...');
       const hashedPassword = await hashPassword(DEFAULT_PASSWORD);
-      await kv.set(`${USERS_PREFIX}${DEFAULT_ADMIN_EMAIL}`, {
+      console.log(`🔧 Hashed password: ${hashedPassword.substring(0, 20)}...`);
+      
+      await kv.set(adminKey, {
         email: DEFAULT_ADMIN_EMAIL,
         password: hashedPassword,
         role: "admin",
@@ -30,6 +38,7 @@ export async function initializeAdmin() {
       console.log(`✅ Admin padrão criado: ${DEFAULT_ADMIN_EMAIL} / ${DEFAULT_PASSWORD}`);
     } else {
       console.log(`✅ Admin já existe: ${DEFAULT_ADMIN_EMAIL}`);
+      console.log(`   Password hash: ${existingAdmin.password?.substring(0, 20)}...`);
     }
   } catch (error) {
     console.error("❌ Erro ao inicializar admin:", error);

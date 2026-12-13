@@ -1447,8 +1447,36 @@ app.get("/make-server-176c04f1/debug/check-admin", async (c) => {
       exists: !!admin,
       email: admin?.email,
       hasPassword: !!admin?.password,
+      passwordHash: admin?.password?.substring(0, 20) + '...',
       role: admin?.role,
       createdAt: admin?.createdAt
+    });
+  } catch (error) {
+    return c.json({ error: error.message }, 500);
+  }
+});
+
+// Debug endpoint - forçar recriação do admin (REMOVER EM PRODUÇÃO)
+app.post("/make-server-176c04f1/debug/recreate-admin", async (c) => {
+  try {
+    // Deletar admin existente
+    await kv.del("user_admin@grupomercatta.com.br");
+    
+    // Recriar
+    await auth.initializeAdmin();
+    
+    // Verificar
+    const admin = await kv.get("user_admin@grupomercatta.com.br");
+    
+    return c.json({ 
+      success: true,
+      admin: {
+        email: admin?.email,
+        hasPassword: !!admin?.password,
+        passwordHash: admin?.password?.substring(0, 20) + '...',
+        role: admin?.role,
+        createdAt: admin?.createdAt
+      }
     });
   } catch (error) {
     return c.json({ error: error.message }, 500);

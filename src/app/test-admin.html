@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Admin</title>
+  <script type="module">
+    import { projectId, publicAnonKey } from './utils/supabase/info.tsx';
+    
+    const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
+    
+    async function checkAdmin() {
+      console.log('🔍 Checking if admin exists...');
+      
+      try {
+        const response = await fetch(`${API_URL}/debug/check-admin`, {
+          headers: {
+            'Authorization': `Bearer ${publicAnonKey}`
+          }
+        });
+        
+        const data = await response.json();
+        console.log('✅ Admin check result:', data);
+        document.getElementById('admin-status').innerHTML = `
+          <pre>${JSON.stringify(data, null, 2)}</pre>
+        `;
+      } catch (error) {
+        console.error('❌ Error checking admin:', error);
+        document.getElementById('admin-status').innerHTML = `
+          <pre style="color: red;">Error: ${error.message}</pre>
+        `;
+      }
+    }
+    
+    async function testLogin() {
+      console.log('🔐 Testing login...');
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${publicAnonKey}`
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          console.log('✅ Login successful:', data);
+          document.getElementById('login-result').innerHTML = `
+            <pre style="color: green;">${JSON.stringify(data, null, 2)}</pre>
+          `;
+        } else {
+          console.error('❌ Login failed:', data);
+          document.getElementById('login-result').innerHTML = `
+            <pre style="color: red;">${JSON.stringify(data, null, 2)}</pre>
+          `;
+        }
+      } catch (error) {
+        console.error('❌ Error during login:', error);
+        document.getElementById('login-result').innerHTML = `
+          <pre style="color: red;">Error: ${error.message}</pre>
+        `;
+      }
+    }
+    
+    async function recreateAdmin() {
+      console.log('🔧 Recreating admin...');
+      
+      try {
+        const response = await fetch(`${API_URL}/debug/recreate-admin`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${publicAnonKey}`
+          }
+        });
+        
+        const data = await response.json();
+        console.log('✅ Recreate result:', data);
+        document.getElementById('recreate-result').innerHTML = `
+          <pre style="color: green;">${JSON.stringify(data, null, 2)}</pre>
+        `;
+        
+        // Auto-check admin after recreation
+        setTimeout(checkAdmin, 500);
+      } catch (error) {
+        console.error('❌ Error recreating admin:', error);
+        document.getElementById('recreate-result').innerHTML = `
+          <pre style="color: red;">Error: ${error.message}</pre>
+        `;
+      }
+    }
+    
+    window.checkAdmin = checkAdmin;
+    window.testLogin = testLogin;
+    window.recreateAdmin = recreateAdmin;
+    
+    // Auto-check on load
+    window.addEventListener('load', checkAdmin);
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    button {
+      background: #D72638;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #B71C1C;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      width: 250px;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    .section {
+      margin: 30px 0;
+      border: 1px solid #ddd;
+      padding: 20px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 Mercatta Admin Test</h1>
+  
+  <div class="section">
+    <h2>1. Check if admin exists</h2>
+    <button onclick="checkAdmin()">Check Admin</button>
+    <div id="admin-status"></div>
+  </div>
+  
+  <div class="section">
+    <h2>2. Test Login</h2>
+    <div>
+      <input type="email" id="email" value="admin@grupomercatta.com.br" placeholder="Email">
+      <input type="password" id="password" value="mercatta2026" placeholder="Password">
+      <button onclick="testLogin()">Test Login</button>
+    </div>
+    <div id="login-result"></div>
+  </div>
+  
+  <div class="section">
+    <h2>3. Recreate Admin</h2>
+    <button onclick="recreateAdmin()">Recreate Admin</button>
+    <div id="recreate-result"></div>
+  </div>
+</body>
+</html>
