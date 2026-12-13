@@ -4,7 +4,7 @@ import { PageHero } from './page-hero';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { EventsList, Event } from './events-list';
 import { EventsCMS } from './events-cms';
-import { projectId } from '../utils/supabase/info';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 export function EventosSection() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -33,7 +33,12 @@ export function EventosSection() {
       const url = `${API_URL}/events/public`;
       console.log('🔄 Buscando eventos de:', url);
       
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${publicAnonKey}`,
+          'apikey': publicAnonKey
+        }
+      });
       
       console.log('📡 Response status:', response.status);
       

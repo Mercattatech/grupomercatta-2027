@@ -172,6 +172,7 @@ export async function deleteEvent(c: Context) {
 export async function getPublicEvents(c: Context) {
   try {
     console.log('🌐 [PUBLIC] Buscando eventos públicos...');
+    console.log('🔓 [PUBLIC] Rota pública - NÃO REQUER AUTENTICAÇÃO');
     
     const events = await kv.getByPrefix(EVENTS_PREFIX);
     console.log(`📊 Total de eventos no banco: ${events.length}`);
