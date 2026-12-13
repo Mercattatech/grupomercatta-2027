@@ -35,7 +35,7 @@ export function AnalyticsDashboard() {
       
       const response = await fetch(`${API_URL}/analytics/stats`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'X-Auth-Token': `Bearer ${token}`
         }
       });
 

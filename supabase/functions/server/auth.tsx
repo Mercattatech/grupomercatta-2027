@@ -90,8 +90,9 @@ export async function login(c: Context) {
 // Verificar autenticação
 export async function verifyAuth(c: Context): Promise<boolean> {
   try {
-    const authHeader = c.req.header("Authorization");
-    console.log(`🔍 Verify Auth - Header: ${authHeader ? 'Present' : 'Missing'}`);
+    // IMPORTANTE: Usar header customizado para evitar conflito com validação JWT do Supabase
+    const authHeader = c.req.header("X-Auth-Token") || c.req.header("Authorization");
+    console.log(`🔍 Verify Auth - Full Header: ${authHeader}`);
     
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       console.log(`❌ Verify Auth - Invalid header format`);
@@ -99,16 +100,18 @@ export async function verifyAuth(c: Context): Promise<boolean> {
     }
 
     const token = authHeader.split(" ")[1];
-    console.log(`🔍 Verify Auth - Token: ${token.substring(0, 20)}...`);
+    console.log(`🔍 Verify Auth - Extracted Token: ${token.substring(0, 20)}...`);
+    console.log(`🔍 Verify Auth - Looking for key: session_${token.substring(0, 20)}...`);
     
     const session = await kv.get(`session_${token}`);
+    console.log(`🔍 Verify Auth - Session result:`, session ? 'FOUND' : 'NOT FOUND');
     
     if (!session) {
-      console.log(`❌ Verify Auth - Session not found`);
+      console.log(`❌ Verify Auth - Session not found in KV store`);
       return false;
     }
 
-    console.log(`🔍 Verify Auth - Session found for: ${session.email}`);
+    console.log(`🔍 Verify Auth - Session found for: ${session.email}, expires: ${session.expiresAt}`);
 
     // Verificar expiração
     if (new Date(session.expiresAt) < new Date()) {

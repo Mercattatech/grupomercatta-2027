@@ -14,6 +14,18 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 );
 
+// IMPORTANTE: Desabilitar validação JWT automática do Supabase
+// Interceptar requisições ANTES do Supabase validar JWT
+app.use('*', async (c, next) => {
+  // Log para debug
+  const path = c.req.path;
+  const method = c.req.method;
+  console.log(`🌐 Request: ${method} ${path}`);
+  
+  // Passar adiante sem validação JWT
+  await next();
+});
+
 // Create storage bucket on startup
 const BUCKET_NAME = 'make-176c04f1-services';
 const CLIENTS_BUCKET_NAME = 'make-176c04f1-clients';

@@ -50,7 +50,7 @@ export function LeadsManager() {
       
       const response = await fetch(`${API_URL}/leads`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'X-Auth-Token': `Bearer ${token}`
         }
       });
 
@@ -120,7 +120,7 @@ export function LeadsManager() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'X-Auth-Token': `Bearer ${token}`
         },
         body: JSON.stringify({ leadIds })
       });
@@ -169,7 +169,7 @@ export function LeadsManager() {
       const response = await fetch(`${API_URL}/leads/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${token}`
+          'X-Auth-Token': `Bearer ${token}`
         }
       });
 
@@ -192,7 +192,7 @@ export function LeadsManager() {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'X-Auth-Token': `Bearer ${token}`
           },
           body: JSON.stringify(leadData)
         });
