@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, ArrowRight, Search } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { ChatBot } from '../components/ChatBot';
 
@@ -20,11 +20,27 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postsPerPage] = useState(12);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
 
   useEffect(() => {
     loadPosts();
+  }, []);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const loadPosts = async () => {
@@ -60,6 +76,39 @@ export default function BlogPage() {
     });
   };
 
+  const indexOfLastPost = currentPage * postsPerPage;
+  const indexOfFirstPost = indexOfLastPost - postsPerPage;
+  const currentPosts = filteredPosts.slice(indexOfFirstPost, indexOfLastPost);
+
+  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setShowSuggestions(e.target.value.length > 0);
+    setCurrentPage(1); // Reset to first page when searching
+  };
+
+  // Get top 5 suggestions for dropdown
+  const suggestions = searchTerm.length > 0 ? filteredPosts.slice(0, 5) : [];
+
   return (
     <div className="min-h-screen bg-white">
       {/* SEO Meta Tags */}
@@ -86,16 +135,60 @@ export default function BlogPage() {
             </p>
             
             {/* Search Bar */}
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-2xl mx-auto" ref={searchRef}>
               <div className="relative group">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[#666666] group-focus-within:text-[#D72638] transition-colors z-10" size={20} />
                 <input
                   type="text"
                   placeholder="Buscar artigos..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={handleSearchChange}
+                  onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
                   className="w-full pl-12 pr-4 py-4 rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] shadow-2xl hover:shadow-[0_0_30px_rgba(215,38,56,0.3)] focus:shadow-[0_0_40px_rgba(215,38,56,0.5)] transition-all duration-300 border-2 border-[#D72638] focus:border-[#D72638] bg-white"
                 />
+                
+                {/* Suggestions Dropdown */}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-2xl border-2 border-[#D72638] max-h-80 overflow-y-auto z-50 animate-fadeIn">
+                    <div className="p-2">
+                      <div className="text-xs text-[#666666] px-3 py-2 border-b border-[#e5e5e5]">
+                        {filteredPosts.length} {filteredPosts.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}
+                      </div>
+                      {suggestions.map((post) => (
+                        <Link
+                          key={post.id}
+                          to={`/blog/${post.slug}`}
+                          className="block px-3 py-3 text-[#333333] hover:bg-[#D72638]/10 rounded-md transition-colors group/item"
+                          onClick={() => setShowSuggestions(false)}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="flex-shrink-0 w-16 h-16 rounded overflow-hidden bg-[#F5F5F5]">
+                              <img 
+                                src={post.coverImage} 
+                                alt={post.coverImageAlt}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-medium text-[#333333] group-hover/item:text-[#D72638] transition-colors line-clamp-2 mb-1">
+                                {post.title}
+                              </h4>
+                              <div className="flex items-center gap-2 text-xs text-[#666666]">
+                                <Clock size={12} />
+                                {post.readTime} min de leitura
+                              </div>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                      {filteredPosts.length > 5 && (
+                        <div className="text-xs text-center text-[#666666] py-2 border-t border-[#e5e5e5]">
+                          +{filteredPosts.length - 5} artigos adicionais
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -117,7 +210,7 @@ export default function BlogPage() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredPosts.map((post) => (
+              {currentPosts.map((post) => (
                 <Link
                   key={post.id}
                   to={`/blog/${post.slug}`}
@@ -173,6 +266,50 @@ export default function BlogPage() {
           )}
         </div>
       </section>
+
+      {/* Pagination */}
+      {filteredPosts.length > 0 && totalPages > 1 && (
+        <section className="py-10 border-t border-[#e5e5e5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center">
+              <button
+                onClick={handlePrevPage}
+                disabled={currentPage === 1}
+                className={`flex items-center gap-2 px-6 py-3 rounded-lg border-2 transition-all ${
+                  currentPage === 1
+                    ? 'border-[#e5e5e5] text-[#999999] cursor-not-allowed'
+                    : 'border-[#D72638] text-[#D72638] hover:bg-[#D72638] hover:text-white shadow-md hover:shadow-lg'
+                }`}
+              >
+                <ChevronLeft size={20} />
+                Anterior
+              </button>
+              
+              <div className="flex items-center gap-2">
+                <span className="text-[#333333] font-medium">
+                  Página {currentPage} de {totalPages}
+                </span>
+                <span className="text-[#666666] text-sm">
+                  ({filteredPosts.length} {filteredPosts.length === 1 ? 'artigo' : 'artigos'})
+                </span>
+              </div>
+              
+              <button
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                className={`flex items-center gap-2 px-6 py-3 rounded-lg border-2 transition-all ${
+                  currentPage === totalPages
+                    ? 'border-[#e5e5e5] text-[#999999] cursor-not-allowed'
+                    : 'border-[#D72638] text-[#D72638] hover:bg-[#D72638] hover:text-white shadow-md hover:shadow-lg'
+                }`}
+              >
+                Próximo
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ChatBot */}
       <ChatBot />
