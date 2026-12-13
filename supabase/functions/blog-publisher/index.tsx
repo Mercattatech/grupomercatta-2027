@@ -1,5 +1,5 @@
 // Supabase Edge Function for automatic blog post publishing AND generation
-// This function runs on a cron schedule: 4 times per day at 9 AM, 12 PM, 3 PM, and 6 PM Brasilia time
+// This function runs on a cron schedule: 4 times per day at 9 AM, 2 PM, 4 PM, and 10 PM Brasilia time
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
