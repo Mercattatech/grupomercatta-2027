@@ -636,14 +636,45 @@ Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exat
     let imageBuffer;
     let imageSuccess = false;
     
-    // Add timestamp and random seed to ensure unique images
-    const imageSeed = `${timestamp}-${randomString}`;
+    // Generate unique seeds for image variation
+    const imageSeed = `${timestamp}-${randomString}-${Math.random().toString(36).substring(2, 9)}`;
+    const randomPage = Math.floor(Math.random() * 10) + 1; // Random page 1-10
+    const randomOrientation = Math.random() > 0.5 ? 'landscape' : 'horizontal';
     
-    // Try multiple Unsplash endpoints with retry
+    // Create variations of the search query for more diversity
+    const queryVariations = [
+      article.coverImageQuery,
+      `${article.coverImageQuery},modern`,
+      `${article.coverImageQuery},business`,
+      `${article.coverImageQuery},professional`,
+      `${article.coverImageQuery},office`,
+      `${article.coverImageQuery},workspace`
+    ];
+    
+    // Select random variation
+    const selectedQuery = queryVariations[Math.floor(Math.random() * queryVariations.length)];
+    
+    console.log('[Blog Generate] Using query variation:', selectedQuery, 'with seed:', imageSeed);
+    
+    // Try multiple Unsplash endpoints with heavy randomization
     const unsplashUrls = [
-      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}&sig=${imageSeed}`,
-      `https://source.unsplash.com/random/1200x630/?${encodeURIComponent(article.coverImageQuery)}&t=${timestamp}`,
-      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop&t=${timestamp}` // Fallback generic business image
+      // Method 1: Random with orientation and sig
+      `https://source.unsplash.com/1200x630/?${encodeURIComponent(selectedQuery)}&orientation=${randomOrientation}&sig=${imageSeed}`,
+      
+      // Method 2: Featured with random seed
+      `https://source.unsplash.com/featured/1200x630/?${encodeURIComponent(selectedQuery)}&${timestamp}&r=${Math.random()}`,
+      
+      // Method 3: Daily with unique timestamp
+      `https://source.unsplash.com/daily/1200x630/?${encodeURIComponent(selectedQuery)}&t=${Date.now()}`,
+      
+      // Method 4: Random with page number
+      `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}&page=${randomPage}&sig=${randomString}`,
+      
+      // Method 5: Alternative query format
+      `https://source.unsplash.com/random/1200x630?${encodeURIComponent(selectedQuery)}&cachebust=${imageSeed}`,
+      
+      // Fallback: Generic business image with unique params
+      `https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=630&fit=crop&auto=format&q=80&t=${imageSeed}`
     ];
     
     for (let i = 0; i < unsplashUrls.length && !imageSuccess; i++) {
