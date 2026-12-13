@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff, Search, Calendar, X, Sparkles, Upload, CheckCircle, AlertCircle } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
 import { ArticleGenerator } from '../components/article-generator';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
 
 interface BlogPost {
   id: string;
@@ -270,26 +268,6 @@ export default function BlogAdmin() {
     return <span className="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm">Rascunho</span>;
   };
 
-  // Quill editor configuration
-  const quillModules = {
-    toolbar: [
-      [{ 'header': [2, 3, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      [{ 'align': [] }],
-      ['link', 'image'],
-      ['clean']
-    ]
-  };
-
-  const quillFormats = [
-    'header',
-    'bold', 'italic', 'underline', 'strike',
-    'list', 'bullet',
-    'align',
-    'link', 'image'
-  ];
-
   return (
     <div className="max-w-7xl mx-auto">
       <div className="flex justify-between items-center mb-8">
@@ -449,17 +427,14 @@ export default function BlogAdmin() {
               <label className="block text-[#333333] mb-2">
                 Conteúdo do Artigo *
               </label>
-              <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
-                <ReactQuill
-                  value={content}
-                  onChange={setContent}
-                  placeholder="Digite o conteúdo do artigo..."
-                  modules={quillModules}
-                  formats={quillFormats}
-                  theme="snow"
-                  style={{ minHeight: '400px', fontFamily: 'Arial, sans-serif' }}
-                />
-              </div>
+              <textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Digite o conteúdo do artigo em HTML ou texto puro..."
+                rows={16}
+                className="w-full px-4 py-3 border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#D72638] font-mono text-sm resize-y"
+                required
+              />
               <p className="text-sm text-[#666666] mt-1">
                 Use a barra de ferramentas para formatar o texto com títulos, negrito, listas, etc.
               </p>
