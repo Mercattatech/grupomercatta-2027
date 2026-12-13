@@ -46,21 +46,23 @@ export function ArticleGenerator({ onArticleGenerated }: ArticleGeneratorProps) 
       setProgress(30);
       setCurrentStep('Gerando conteúdo com IA (isso pode levar 30-60s)...');
       
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1/blog/generate`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${publicAnonKey}`
-          },
-          body: JSON.stringify({ theme: selectedTheme })
-        }
-      );
-
+      // The Edge Function is called "server", so the URL is /functions/v1/server
+      // The endpoint path is /make-server-176c04f1/blog/generate
+      const apiUrl = `https://${projectId}.supabase.co/functions/v1/server/make-server-176c04f1/blog/generate`;
+      
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${publicAnonKey}`
+        },
+        body: JSON.stringify({ theme: selectedTheme })
+      });
+      
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Erro ao gerar artigo');
+        console.error('Error response:', errorData);
+        throw new Error(errorData.error || errorData.message || 'Erro ao gerar artigo');
       }
 
       const data = await response.json();
