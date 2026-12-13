@@ -46,12 +46,15 @@ export function ArticleGenerator({ onArticleGenerated }: ArticleGeneratorProps) 
       setProgress(30);
       setCurrentStep('Gerando conteúdo com IA (isso pode levar 30-60s)...');
       
-      // The Edge Function is called "server", so the URL is /functions/v1/server
-      // The endpoint path is /make-server-176c04f1/blog/generate
-      const apiUrl = `https://${projectId}.supabase.co/functions/v1/server/make-server-176c04f1/blog/generate`;
+      // Use the same URL pattern as other API calls in the project
+      const apiUrl = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1/blog/generate`;
+      
+      console.log('[ArticleGenerator] Calling API:', apiUrl);
+      console.log('[ArticleGenerator] Theme:', selectedTheme);
       
       const response = await fetch(apiUrl, {
         method: 'POST',
+        mode: 'cors',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${publicAnonKey}`
@@ -59,10 +62,19 @@ export function ArticleGenerator({ onArticleGenerated }: ArticleGeneratorProps) 
         body: JSON.stringify({ theme: selectedTheme })
       });
       
+      console.log('[ArticleGenerator] Response status:', response.status);
+      console.log('[ArticleGenerator] Response headers:', Object.fromEntries(response.headers.entries()));
+      
       if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error response:', errorData);
-        throw new Error(errorData.error || errorData.message || 'Erro ao gerar artigo');
+        const errorText = await response.text();
+        console.error('[ArticleGenerator] Error response body:', errorText);
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch {
+          errorData = { error: errorText };
+        }
+        throw new Error(errorData.error || errorData.message || `HTTP ${response.status}: ${errorText}`);
       }
 
       const data = await response.json();

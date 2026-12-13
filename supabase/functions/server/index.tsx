@@ -76,8 +76,19 @@ app.use(
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
     maxAge: 600,
+    credentials: false,
   }),
 );
+
+// Explicitly handle OPTIONS for preflight
+app.options('*', (c) => {
+  return c.text('', 200, {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '600',
+  });
+});
 
 // Health check endpoint
 app.get("/make-server-176c04f1/health", (c) => {
