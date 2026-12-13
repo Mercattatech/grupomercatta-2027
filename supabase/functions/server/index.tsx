@@ -395,6 +395,228 @@ app.post("/make-server-176c04f1/clients/reorder", async (c) => {
 
 // ============ BLOG ENDPOINTS ============
 
+// Generate article with AI
+app.post("/make-server-176c04f1/blog/generate", async (c) => {
+  try {
+    const { theme } = await c.req.json();
+    
+    if (!theme) {
+      return c.json({ error: 'Theme is required' }, 400);
+    }
+
+    const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
+    if (!OPENAI_API_KEY) {
+      return c.json({ error: 'OPENAI_API_KEY not configured' }, 500);
+    }
+
+    // Theme definitions
+    const ARTICLE_THEMES: any = {
+      'marketing': {
+        name: 'Marketing Digital',
+        prompts: [
+          'Estratégias de marketing digital para 2026',
+          'Como usar redes sociais para gerar leads',
+          'SEO: técnicas avançadas de otimização',
+          'Inbound marketing: atraindo clientes com conteúdo',
+          'Email marketing: melhores práticas'
+        ]
+      },
+      'ai': {
+        name: 'Inteligência Artificial',
+        prompts: [
+          'IA no marketing: ferramentas e aplicações',
+          'ChatGPT para empresas: casos de uso',
+          'Automação com IA: aumentando produtividade',
+          'IA generativa: impacto nos negócios',
+          'Machine Learning aplicado ao marketing'
+        ]
+      },
+      'entrepreneurship': {
+        name: 'Empreendedorismo',
+        prompts: [
+          'Como começar um negócio digital do zero',
+          'Validação de ideias de negócio',
+          'Modelo de negócio SaaS: guia completo',
+          'Como escalar uma startup',
+          'Captação de recursos para startups'
+        ]
+      },
+      'careers': {
+        name: 'Carreiras',
+        prompts: [
+          'Carreira em marketing digital: guia completo',
+          'Profissões do futuro em tecnologia',
+          'Como se destacar no mercado de trabalho',
+          'Transição de carreira para tech',
+          'Personal branding para profissionais'
+        ]
+      }
+    };
+
+    const selectedTheme = ARTICLE_THEMES[theme];
+    if (!selectedTheme) {
+      return c.json({ error: 'Invalid theme' }, 400);
+    }
+
+    // Select random prompt
+    const randomPrompt = selectedTheme.prompts[Math.floor(Math.random() * selectedTheme.prompts.length)];
+
+    // Step 1: Generate content with AI
+    const systemPrompt = `Você é um redator especialista em conteúdo corporativo para o Grupo Mercatta, uma agência martech e educação digital com mais de 17 anos de mercado.
+
+INSTRUÇÕES:
+- Escreva artigos profissionais, informativos e otimizados para SEO
+- Use tom corporativo mas acessível
+- Inclua dados, estatísticas e exemplos práticos
+- Estruture com títulos H2 e H3 (usando <h2> e <h3>)
+- Use parágrafos curtos e objetivos
+- Inclua listas quando apropriado
+- SEMPRE termine com uma seção de conclusão
+- NÃO inclua saudações ou despedidas (isso será adicionado depois)
+- Tamanho: 1500-2000 palavras
+- SEMPRE retorne JSON válido no formato especificado`;
+
+    const userPrompt = `Crie um artigo completo sobre: "${randomPrompt}"
+
+Tema: ${selectedTheme.name}
+
+Retorne APENAS um JSON válido (sem markdown, sem \`\`\`json) neste formato exato:
+{
+  "title": "Título atrativo e otimizado para SEO (máx 60 caracteres)",
+  "excerpt": "Resumo do artigo em 1-2 frases (máx 160 caracteres)",
+  "content": "HTML completo do artigo com <h2>, <h3>, <p>, <ul>, <ol>, <strong>, etc. Bem estruturado e longo (1500-2000 palavras)",
+  "metaTitle": "Título SEO otimizado (50-60 caracteres)",
+  "metaDescription": "Meta descrição para Google (150-160 caracteres)",
+  "keywords": ["palavra1", "palavra2", "palavra3", "palavra4", "palavra5"],
+  "coverImageQuery": "Termo de busca para imagem no Unsplash (2-3 palavras em inglês)"
+}`;
+
+    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.8,
+        max_tokens: 4000
+      })
+    });
+
+    if (!aiResponse.ok) {
+      const errorData = await aiResponse.text();
+      console.error('OpenAI API error:', errorData);
+      return c.json({ error: 'Failed to generate article with AI' }, 500);
+    }
+
+    const aiData = await aiResponse.json();
+    let content = aiData.choices[0].message.content.trim();
+    
+    // Remove markdown code blocks if present
+    if (content.startsWith('```')) {
+      content = content.replace(/```json?\n?/g, '').replace(/```\n?/g, '').trim();
+    }
+    
+    const article = JSON.parse(content);
+
+    // Generate slug
+    const generateSlug = (text: string): string => {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim()
+        .substring(0, 100);
+    };
+
+    article.slug = generateSlug(article.title);
+
+    // Add author signature
+    article.content += `
+
+<div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid #e5e5e5;">
+  <p style="margin-bottom: 0.5rem;"><strong>Matheus Conti</strong></p>
+  <p style="color: #666666; margin-bottom: 0;">CEO - Grupo Mercatta</p>
+</div>`;
+
+    // Step 2: Download image from Unsplash
+    const unsplashUrl = `https://source.unsplash.com/1200x630/?${encodeURIComponent(article.coverImageQuery)}`;
+    const imageResponse = await fetch(unsplashUrl);
+    
+    if (!imageResponse.ok) {
+      return c.json({ error: 'Failed to download cover image' }, 500);
+    }
+
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    // Step 3: Upload image to Supabase
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+    const fileName = `blog-ai-${timestamp}-${randomString}.jpg`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BLOG_BUCKET_NAME)
+      .upload(fileName, new Uint8Array(imageBuffer), {
+        contentType: 'image/jpeg',
+        upsert: false
+      });
+
+    if (uploadError) {
+      console.error('Storage upload error:', uploadError);
+      return c.json({ error: 'Failed to upload cover image' }, 500);
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from(BLOG_BUCKET_NAME)
+      .getPublicUrl(fileName);
+
+    // Step 4: Save post to database
+    const postId = `${timestamp}-${randomString}`;
+    const now = new Date().toISOString();
+
+    const post = {
+      id: postId,
+      title: article.title,
+      slug: article.slug,
+      excerpt: article.excerpt,
+      content: article.content,
+      coverImage: publicUrl,
+      coverImageAlt: article.title,
+      fileName: fileName,
+      metaTitle: article.metaTitle,
+      metaDescription: article.metaDescription,
+      author: 'Matheus Conti - CEO - Grupo Mercatta',
+      readTime: Math.ceil(article.content.split(' ').length / 200),
+      status: 'published',
+      publishedAt: now,
+      createdAt: now,
+      updatedAt: now,
+      generatedByAI: true,
+      theme: selectedTheme.name,
+      keywords: article.keywords
+    };
+
+    await kv.set(`blog:${postId}`, post);
+
+    return c.json({ 
+      success: true, 
+      post,
+      message: `Article "${article.title}" generated and published successfully!`
+    });
+  } catch (error) {
+    console.error('Article generation error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
 // Create blog post
 app.post("/make-server-176c04f1/blog/posts", async (c) => {
   try {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Upload, Trash2, Edit2, X, CheckCircle, AlertCircle, Calendar, Clock, Eye } from 'lucide-react';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { ArticleGenerator } from '../components/article-generator';
 
 interface BlogPost {
   id: string;
@@ -276,14 +277,17 @@ export default function BlogAdmin() {
             Crie e gerencie artigos do blog com publicação automática
           </p>
         </div>
-        {!isCreating && (
-          <button
-            onClick={startCreate}
-            className="bg-[#D72638] text-white px-6 py-3 rounded-lg hover:bg-[#B71C1C] transition-colors"
-          >
-            + Novo Artigo
-          </button>
-        )}
+        <div className="flex gap-3">
+          <ArticleGenerator onArticleGenerated={loadPosts} />
+          {!isCreating && (
+            <button
+              onClick={startCreate}
+              className="bg-[#D72638] text-white px-6 py-3 rounded-lg hover:bg-[#B71C1C] transition-colors"
+            >
+              + Novo Artigo
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Success/Error Messages */}
