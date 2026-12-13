@@ -1,0 +1,6 @@
+# Supabase Edge Functions Cron Configuration
+# Format: cron expression + function name
+
+# Blog Publisher - Runs every day at 9:00 AM Brasilia time (12:00 PM UTC)
+# Brasilia timezone is UTC-3, so 9:00 AM BRT = 12:00 PM UTC
+0 12 * * * blog-publisher

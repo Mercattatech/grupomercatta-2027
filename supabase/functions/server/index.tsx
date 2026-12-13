@@ -15,12 +15,14 @@ const supabase = createClient(
 // Create storage bucket on startup
 const BUCKET_NAME = 'make-176c04f1-services';
 const CLIENTS_BUCKET_NAME = 'make-176c04f1-clients';
+const BLOG_BUCKET_NAME = 'make-176c04f1-blog';
 
 async function initializeStorage() {
   try {
     const { data: buckets } = await supabase.storage.listBuckets();
     const bucketExists = buckets?.some(bucket => bucket.name === BUCKET_NAME);
     const clientsBucketExists = buckets?.some(bucket => bucket.name === CLIENTS_BUCKET_NAME);
+    const blogBucketExists = buckets?.some(bucket => bucket.name === BLOG_BUCKET_NAME);
     
     if (!bucketExists) {
       await supabase.storage.createBucket(BUCKET_NAME, {
@@ -42,6 +44,17 @@ async function initializeStorage() {
       console.log(`Storage bucket "${CLIENTS_BUCKET_NAME}" created successfully`);
     } else {
       console.log(`Storage bucket "${CLIENTS_BUCKET_NAME}" already exists`);
+    }
+    
+    if (!blogBucketExists) {
+      await supabase.storage.createBucket(BLOG_BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: 5242880, // 5MB
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
+      });
+      console.log(`Storage bucket "${BLOG_BUCKET_NAME}" created successfully`);
+    } else {
+      console.log(`Storage bucket "${BLOG_BUCKET_NAME}" already exists`);
     }
   } catch (error) {
     console.error('Error initializing storage:', error);
@@ -376,6 +389,287 @@ app.post("/make-server-176c04f1/clients/reorder", async (c) => {
     return c.json({ success: true });
   } catch (error) {
     console.error('Reorder error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// ============ BLOG ENDPOINTS ============
+
+// Create blog post
+app.post("/make-server-176c04f1/blog/posts", async (c) => {
+  try {
+    const formData = await c.req.formData();
+    const title = formData.get('title') as string;
+    const slug = formData.get('slug') as string;
+    const excerpt = formData.get('excerpt') as string;
+    const content = formData.get('content') as string;
+    const coverImageAlt = formData.get('coverImageAlt') as string;
+    const metaTitle = formData.get('metaTitle') as string;
+    const metaDescription = formData.get('metaDescription') as string;
+    const author = formData.get('author') as string;
+    const readTime = parseInt(formData.get('readTime') as string) || 5;
+    const status = formData.get('status') as string;
+    const scheduledFor = formData.get('scheduledFor') as string;
+    const file = formData.get('file') as File;
+    
+    if (!title || !slug || !excerpt || !content || !file) {
+      return c.json({ error: 'Required fields missing' }, 400);
+    }
+
+    // Upload cover image
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+    const fileExt = file.name.split('.').pop();
+    const fileName = `blog-${timestamp}-${randomString}.${fileExt}`;
+
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    const { error: uploadError } = await supabase.storage
+      .from(BLOG_BUCKET_NAME)
+      .upload(fileName, uint8Array, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      console.error('Blog cover upload error:', uploadError);
+      return c.json({ error: `Upload failed: ${uploadError.message}` }, 500);
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from(BLOG_BUCKET_NAME)
+      .getPublicUrl(fileName);
+
+    // Create post
+    const postId = `${timestamp}-${randomString}`;
+    const now = new Date().toISOString();
+    
+    const post = {
+      id: postId,
+      title: title.trim(),
+      slug: slug.trim(),
+      excerpt: excerpt.trim(),
+      content: content.trim(),
+      coverImage: publicUrl,
+      coverImageAlt: coverImageAlt || title,
+      fileName: fileName,
+      metaTitle: metaTitle || title,
+      metaDescription: metaDescription || excerpt,
+      author: author || 'Grupo Mercatta',
+      readTime,
+      status: status || 'draft',
+      scheduledFor: scheduledFor || null,
+      publishedAt: status === 'published' ? now : null,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    await kv.set(`blog:${postId}`, post);
+
+    return c.json({ success: true, post });
+  } catch (error) {
+    console.error('Blog post creation error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Get all blog posts (with optional status filter)
+app.get("/make-server-176c04f1/blog/posts", async (c) => {
+  try {
+    const status = c.req.query('status');
+    let posts = await kv.getByPrefix('blog:');
+    
+    // Filter by status if provided
+    if (status) {
+      posts = posts.filter((p: any) => p.status === status);
+    }
+    
+    // Sort by publishedAt desc (or createdAt if not published)
+    posts.sort((a: any, b: any) => {
+      const dateA = new Date(a.publishedAt || a.createdAt).getTime();
+      const dateB = new Date(b.publishedAt || b.createdAt).getTime();
+      return dateB - dateA;
+    });
+
+    return c.json({ success: true, posts });
+  } catch (error) {
+    console.error('Error fetching blog posts:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Get single blog post by slug
+app.get("/make-server-176c04f1/blog/posts/:slug", async (c) => {
+  try {
+    const slug = c.req.param('slug');
+    const posts = await kv.getByPrefix('blog:');
+    const post = posts.find((p: any) => p.slug === slug);
+    
+    if (!post) {
+      return c.json({ error: 'Post not found' }, 404);
+    }
+
+    // Only return published posts to public
+    if (post.status !== 'published') {
+      return c.json({ error: 'Post not found' }, 404);
+    }
+
+    return c.json({ success: true, post });
+  } catch (error) {
+    console.error('Error fetching blog post:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Update blog post
+app.put("/make-server-176c04f1/blog/posts/:postId", async (c) => {
+  try {
+    const postId = c.req.param('postId');
+    const formData = await c.req.formData();
+    
+    const existingPost = await kv.get(`blog:${postId}`);
+    if (!existingPost) {
+      return c.json({ error: 'Post not found' }, 404);
+    }
+
+    let coverImage = existingPost.coverImage;
+    let fileName = existingPost.fileName;
+
+    // Upload new cover image if provided
+    const file = formData.get('file') as File | null;
+    if (file && file.size > 0) {
+      const timestamp = Date.now();
+      const randomString = Math.random().toString(36).substring(7);
+      const fileExt = file.name.split('.').pop();
+      const newFileName = `blog-${timestamp}-${randomString}.${fileExt}`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+
+      const { error: uploadError } = await supabase.storage
+        .from(BLOG_BUCKET_NAME)
+        .upload(newFileName, uint8Array, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) {
+        console.error('Blog cover update error:', uploadError);
+        return c.json({ error: `Upload failed: ${uploadError.message}` }, 500);
+      }
+
+      // Delete old file
+      await supabase.storage
+        .from(BLOG_BUCKET_NAME)
+        .remove([existingPost.fileName]);
+
+      const { data: { publicUrl } } = supabase.storage
+        .from(BLOG_BUCKET_NAME)
+        .getPublicUrl(newFileName);
+
+      coverImage = publicUrl;
+      fileName = newFileName;
+    }
+
+    const title = formData.get('title') as string;
+    const slug = formData.get('slug') as string;
+    const status = formData.get('status') as string;
+    const now = new Date().toISOString();
+
+    // Update published date if status changed to published
+    let publishedAt = existingPost.publishedAt;
+    if (status === 'published' && existingPost.status !== 'published') {
+      publishedAt = now;
+    }
+
+    const updatedPost = {
+      ...existingPost,
+      title: title || existingPost.title,
+      slug: slug || existingPost.slug,
+      excerpt: formData.get('excerpt') as string || existingPost.excerpt,
+      content: formData.get('content') as string || existingPost.content,
+      coverImage,
+      fileName,
+      coverImageAlt: formData.get('coverImageAlt') as string || existingPost.coverImageAlt,
+      metaTitle: formData.get('metaTitle') as string || existingPost.metaTitle,
+      metaDescription: formData.get('metaDescription') as string || existingPost.metaDescription,
+      author: formData.get('author') as string || existingPost.author,
+      readTime: parseInt(formData.get('readTime') as string) || existingPost.readTime,
+      status: status || existingPost.status,
+      scheduledFor: formData.get('scheduledFor') as string || existingPost.scheduledFor,
+      publishedAt,
+      updatedAt: now
+    };
+
+    await kv.set(`blog:${postId}`, updatedPost);
+
+    return c.json({ success: true, post: updatedPost });
+  } catch (error) {
+    console.error('Blog post update error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Delete blog post
+app.delete("/make-server-176c04f1/blog/posts/:postId", async (c) => {
+  try {
+    const postId = c.req.param('postId');
+    const post = await kv.get(`blog:${postId}`);
+    
+    if (!post) {
+      return c.json({ error: 'Post not found' }, 404);
+    }
+
+    // Delete cover image
+    await supabase.storage
+      .from(BLOG_BUCKET_NAME)
+      .remove([post.fileName]);
+
+    // Delete post
+    await kv.del(`blog:${postId}`);
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error('Blog post delete error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Auto-publish scheduled posts (called by cron or manually)
+app.post("/make-server-176c04f1/blog/publish-scheduled", async (c) => {
+  try {
+    const posts = await kv.getByPrefix('blog:');
+    const now = new Date();
+    let publishedCount = 0;
+
+    for (const post of posts) {
+      if (post.status === 'scheduled' && post.scheduledFor) {
+        const scheduledDate = new Date(post.scheduledFor);
+        
+        if (scheduledDate <= now) {
+          // Publish the post
+          const updatedPost = {
+            ...post,
+            status: 'published',
+            publishedAt: now.toISOString(),
+            updatedAt: now.toISOString()
+          };
+          
+          await kv.set(`blog:${post.id}`, updatedPost);
+          publishedCount++;
+          console.log(`Published scheduled post: ${post.title}`);
+        }
+      }
+    }
+
+    return c.json({ 
+      success: true, 
+      message: `Published ${publishedCount} scheduled post(s)`,
+      publishedCount 
+    });
+  } catch (error) {
+    console.error('Auto-publish error:', error);
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });

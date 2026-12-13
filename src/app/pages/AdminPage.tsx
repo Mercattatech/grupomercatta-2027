@@ -3,10 +3,11 @@ import { Event } from '../components/events-list';
 import { EventsCMS } from '../components/events-cms';
 import { ServicesCMS, ExponentialService } from '../components/services-cms';
 import ClientesAdmin from '../admin/clientes';
-import { ArrowLeft, Calendar, Briefcase, Image } from 'lucide-react';
+import BlogAdmin from '../admin/blog';
+import { ArrowLeft, Calendar, Briefcase, Image, FileText } from 'lucide-react';
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState<'events' | 'services' | 'clients'>('events');
+  const [activeTab, setActiveTab] = useState<'events' | 'services' | 'clients' | 'blog'>('events');
   const [events, setEvents] = useState<Event[]>([]);
   const [services, setServices] = useState<ExponentialService[]>([]);
 
@@ -92,6 +93,17 @@ export function AdminPage() {
               <Image size={20} />
               Logos de Clientes
             </button>
+            <button
+              onClick={() => setActiveTab('blog')}
+              className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
+                activeTab === 'blog'
+                  ? 'border-[#D72638] text-[#D72638]'
+                  : 'border-transparent text-[#666666] hover:text-[#333333]'
+              }`}
+            >
+              <FileText size={20} />
+              Blog
+            </button>
           </div>
         </div>
       </div>
@@ -106,6 +118,9 @@ export function AdminPage() {
         )}
         {activeTab === 'clients' && (
           <ClientesAdmin />
+        )}
+        {activeTab === 'blog' && (
+          <BlogAdmin />
         )}
       </div>
     </div>

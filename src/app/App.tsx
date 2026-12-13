@@ -10,6 +10,8 @@ import { CareersSection } from './components/careers-section';
 import { CtaSection } from './components/cta-section';
 import { Footer } from './components/footer';
 import { AdminPage } from './pages/AdminPage';
+import BlogPage from './pages/BlogPage';
+import BlogPostPage from './pages/BlogPostPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 function HomePage() {
@@ -38,6 +40,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<BlogPostPage />} />
       </Routes>
     </BrowserRouter>
   );

@@ -22,25 +22,28 @@ export function Navbar() {
 
           {/* Desktop Menu */}
           <div className="hidden lg:flex items-center space-x-6">
-            <a href="#mercatta-one" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#mercatta-one" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Mercatta One
             </a>
-            <a href="#eventos" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#eventos" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Eventos
             </a>
-            <a href="#sobre" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#sobre" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Sobre
             </a>
-            <a href="#servicos" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#servicos" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Serviços
             </a>
-            <a href="#academy" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#academy" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Academy
             </a>
-            <a href="#podcast" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/#podcast" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Podcast
             </a>
-            <a href="#carreiras" className="text-[#333333] hover:text-[#D72638] transition-colors">
+            <a href="/blog" className="text-[#333333] hover:text-[#D72638] transition-colors">
+              Blog
+            </a>
+            <a href="/#carreiras" className="text-[#333333] hover:text-[#D72638] transition-colors">
               Carreiras
             </a>
             <a
@@ -107,6 +110,13 @@ export function Navbar() {
                 onClick={() => setIsOpen(false)}
               >
                 Podcast
+              </a>
+              <a
+                href="/blog"
+                className="text-[#333333] hover:text-[#D72638] transition-colors"
+                onClick={() => setIsOpen(false)}
+              >
+                Blog
               </a>
               <a
                 href="#carreiras"
