@@ -15,6 +15,7 @@ import {
 import { PageHero } from './page-hero';
 import { useState, useEffect } from 'react';
 import { ExponentialService } from './services-cms';
+import { ImageWithFallback } from './figma/ImageWithFallback';
 
 export function ServicesSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,6 +73,32 @@ export function ServicesSection() {
       setExponentialServices(defaultServices);
     }
   }, []);
+
+  // Helper function to get fallback image URL based on service name
+  const getFallbackImageUrl = (serviceName: string): string => {
+    const imageQueries: Record<string, string> = {
+      'mercatta one': 'digital marketing workspace',
+      'gm extractor': 'data analytics crm',
+      'lead brokers': 'franchise business network',
+      'mercatta ticket': 'event management tickets',
+      'crm': 'customer relationship management',
+      'gm drive': 'car rental service',
+      'vídeos com ia': 'ai video production',
+      'default': 'digital technology business'
+    };
+
+    const lowerName = serviceName.toLowerCase();
+    let query = imageQueries['default'];
+
+    for (const [key, value] of Object.entries(imageQueries)) {
+      if (lowerName.includes(key)) {
+        query = value;
+        break;
+      }
+    }
+
+    return `https://source.unsplash.com/1200x720/?${encodeURIComponent(query)}`;
+  };
 
   const handleContractClick = (serviceName: string) => {
     setSelectedService(serviceName);
@@ -316,19 +343,27 @@ export function ServicesSection() {
                 className="bg-white border border-[#e5e5e5] rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 hover:border-[#D72638] flex flex-col"
               >
                 {/* Image - Proporção 5:3 (1200x720) */}
-                {service.imageUrl ? (
-                  <div className="w-full aspect-[5/3] overflow-hidden bg-gray-100">
-                    <img 
-                      src={service.imageUrl} 
-                      alt={service.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-full aspect-[5/3] bg-gradient-to-br from-[#D72638]/10 to-[#D72638]/5 flex items-center justify-center">
-                    <ImageIcon size={64} className="text-[#D72638]/30" />
-                  </div>
-                )}
+                <div className="w-full aspect-[5/3] overflow-hidden bg-gray-100">
+                  <img 
+                    src={service.imageUrl || getFallbackImageUrl(service.name)} 
+                    alt={service.name}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      // Se a imagem falhar ao carregar, mostra um placeholder
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      if (target.parentElement) {
+                        target.parentElement.innerHTML = `
+                          <div class="w-full h-full bg-gradient-to-br from-red-500/10 to-red-500/5 flex items-center justify-center">
+                            <svg class="w-16 h-16 text-red-500/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                        `;
+                      }
+                    }}
+                  />
+                </div>
 
                 {/* Content */}
                 <div className="p-6 flex flex-col flex-grow">
