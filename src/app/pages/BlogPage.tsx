@@ -94,7 +94,7 @@ export default function BlogPage() {
                   placeholder="Buscar artigos..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] shadow-2xl hover:shadow-[0_0_30px_rgba(215,38,56,0.3)] focus:shadow-[0_0_40px_rgba(215,38,56,0.5)] transition-all duration-300 border-2 border-transparent focus:border-[#D72638]"
+                  className="w-full pl-12 pr-4 py-4 rounded-lg text-[#333333] focus:outline-none focus:ring-2 focus:ring-[#D72638] shadow-2xl hover:shadow-[0_0_30px_rgba(215,38,56,0.3)] focus:shadow-[0_0_40px_rgba(215,38,56,0.5)] transition-all duration-300 border-2 border-[#D72638] focus:border-[#D72638] bg-white"
                 />
               </div>
             </div>
