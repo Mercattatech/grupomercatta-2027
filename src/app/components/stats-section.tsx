@@ -1,7 +1,45 @@
 import { TrendingUp, Users, Target, Award } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
+import { useState, useEffect } from 'react';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
+
+interface Client {
+  id: string;
+  name: string;
+  logoUrl: string;
+  fileName: string;
+  createdAt: string;
+}
 
 export function StatsSection() {
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loadingClients, setLoadingClients] = useState(true);
+
+  useEffect(() => {
+    loadClients();
+  }, []);
+
+  const loadClients = async () => {
+    try {
+      setLoadingClients(true);
+      const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-176c04f1`;
+      const response = await fetch(`${API_URL}/clients`, {
+        headers: {
+          'Authorization': `Bearer ${publicAnonKey}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setClients(data.clients || []);
+      }
+    } catch (error) {
+      console.error('Error loading clients:', error);
+    } finally {
+      setLoadingClients(false);
+    }
+  };
+
   const stats = [
     {
       icon: TrendingUp,
@@ -27,15 +65,6 @@ export function StatsSection() {
       label: 'Alunos Formados',
       description: 'Na Mercatta Academy'
     }
-  ];
-
-  const clients = [
-    'Cliente 1',
-    'Cliente 2',
-    'Cliente 3',
-    'Cliente 4',
-    'Cliente 5',
-    'Cliente 6'
   ];
 
   const testimonials = [
@@ -111,13 +140,34 @@ export function StatsSection() {
         {/* Client Logos */}
         <div className="bg-white p-12 rounded-xl shadow-sm">
           <h3 className="text-[#333333] text-center mb-8">Empresas que confiam em nosso trabalho</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
-            {clients.map((client, index) => (
-              <div key={index} className="flex items-center justify-center h-20 text-[#999999] border border-[#e5e5e5] rounded-lg hover:border-[#D72638] transition-colors">
-                {client}
-              </div>
-            ))}
-          </div>
+          
+          {loadingClients ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#D72638]"></div>
+            </div>
+          ) : clients.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-[#999999]">
+                Nenhum cliente cadastrado ainda.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
+              {clients.map((client) => (
+                <div 
+                  key={client.id} 
+                  className="flex items-center justify-center h-20 border border-[#e5e5e5] rounded-lg hover:border-[#D72638] transition-colors overflow-hidden bg-white p-2"
+                  title={client.name}
+                >
+                  <img 
+                    src={client.logoUrl} 
+                    alt={client.name}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Case Study Preview */}

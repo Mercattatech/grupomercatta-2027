@@ -14,11 +14,13 @@ const supabase = createClient(
 
 // Create storage bucket on startup
 const BUCKET_NAME = 'make-176c04f1-services';
+const CLIENTS_BUCKET_NAME = 'make-176c04f1-clients';
 
 async function initializeStorage() {
   try {
     const { data: buckets } = await supabase.storage.listBuckets();
     const bucketExists = buckets?.some(bucket => bucket.name === BUCKET_NAME);
+    const clientsBucketExists = buckets?.some(bucket => bucket.name === CLIENTS_BUCKET_NAME);
     
     if (!bucketExists) {
       await supabase.storage.createBucket(BUCKET_NAME, {
@@ -29,6 +31,17 @@ async function initializeStorage() {
       console.log(`Storage bucket "${BUCKET_NAME}" created successfully`);
     } else {
       console.log(`Storage bucket "${BUCKET_NAME}" already exists`);
+    }
+    
+    if (!clientsBucketExists) {
+      await supabase.storage.createBucket(CLIENTS_BUCKET_NAME, {
+        public: true,
+        fileSizeLimit: 5242880, // 5MB
+        allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
+      });
+      console.log(`Storage bucket "${CLIENTS_BUCKET_NAME}" created successfully`);
+    } else {
+      console.log(`Storage bucket "${CLIENTS_BUCKET_NAME}" already exists`);
     }
   } catch (error) {
     console.error('Error initializing storage:', error);
@@ -124,6 +137,126 @@ app.delete("/make-server-176c04f1/delete-image/:fileName", async (c) => {
     return c.json({ success: true });
   } catch (error) {
     console.error('Delete error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// ============ CLIENT LOGOS ENDPOINTS ============
+
+// Upload client logo endpoint (validates 500x500)
+app.post("/make-server-176c04f1/clients/upload", async (c) => {
+  try {
+    const formData = await c.req.formData();
+    const file = formData.get('file') as File;
+    const name = formData.get('name') as string;
+    
+    if (!file) {
+      return c.json({ error: 'No file provided' }, 400);
+    }
+    
+    if (!name) {
+      return c.json({ error: 'Client name is required' }, 400);
+    }
+
+    // Generate unique filename
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+    const fileExt = file.name.split('.').pop();
+    const fileName = `client-${timestamp}-${randomString}.${fileExt}`;
+
+    // Convert file to ArrayBuffer
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    // Upload to Supabase Storage
+    const { data, error } = await supabase.storage
+      .from(CLIENTS_BUCKET_NAME)
+      .upload(fileName, uint8Array, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (error) {
+      console.error('Storage upload error for client logo:', error);
+      return c.json({ error: `Upload failed: ${error.message}` }, 500);
+    }
+
+    // Get public URL
+    const { data: { publicUrl } } = supabase.storage
+      .from(CLIENTS_BUCKET_NAME)
+      .getPublicUrl(fileName);
+
+    // Create client object
+    const clientId = `client_${timestamp}_${randomString}`;
+    const client = {
+      id: clientId,
+      name,
+      logoUrl: publicUrl,
+      fileName,
+      createdAt: new Date().toISOString()
+    };
+
+    // Store in KV
+    await kv.set(`client:${clientId}`, client);
+
+    return c.json({ 
+      success: true, 
+      client
+    });
+  } catch (error) {
+    console.error('Client logo upload error:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Get all client logos
+app.get("/make-server-176c04f1/clients", async (c) => {
+  try {
+    const clients = await kv.getByPrefix('client:');
+    
+    // Sort by createdAt descending
+    const sortedClients = clients.sort((a: any, b: any) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    return c.json({ 
+      success: true, 
+      clients: sortedClients
+    });
+  } catch (error) {
+    console.error('Error fetching clients:', error);
+    return c.json({ error: `Server error: ${error.message}` }, 500);
+  }
+});
+
+// Delete client logo
+app.delete("/make-server-176c04f1/clients/:clientId", async (c) => {
+  try {
+    const clientId = c.req.param('clientId');
+    
+    // Get client data
+    const client = await kv.get(`client:${clientId}`);
+    
+    if (!client) {
+      return c.json({ error: 'Client not found' }, 404);
+    }
+
+    // Delete from storage
+    const { error: storageError } = await supabase.storage
+      .from(CLIENTS_BUCKET_NAME)
+      .remove([client.fileName]);
+
+    if (storageError) {
+      console.error('Storage delete error for client logo:', storageError);
+      return c.json({ error: `Delete failed: ${storageError.message}` }, 500);
+    }
+
+    // Delete from KV
+    await kv.del(`client:${clientId}`);
+
+    return c.json({ success: true });
+  } catch (error) {
+    console.error('Client delete error:', error);
     return c.json({ error: `Server error: ${error.message}` }, 500);
   }
 });

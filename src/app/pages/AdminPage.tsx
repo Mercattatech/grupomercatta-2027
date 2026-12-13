@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { Event } from '../components/events-list';
 import { EventsCMS } from '../components/events-cms';
 import { ServicesCMS, ExponentialService } from '../components/services-cms';
-import { ArrowLeft, Calendar, Briefcase } from 'lucide-react';
+import ClientesAdmin from '../admin/clientes';
+import { ArrowLeft, Calendar, Briefcase, Image } from 'lucide-react';
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState<'events' | 'services'>('events');
+  const [activeTab, setActiveTab] = useState<'events' | 'services' | 'clients'>('events');
   const [events, setEvents] = useState<Event[]>([]);
   const [services, setServices] = useState<ExponentialService[]>([]);
 
@@ -80,6 +81,17 @@ export function AdminPage() {
               <Briefcase size={20} />
               Serviços Exponenciais
             </button>
+            <button
+              onClick={() => setActiveTab('clients')}
+              className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
+                activeTab === 'clients'
+                  ? 'border-[#D72638] text-[#D72638]'
+                  : 'border-transparent text-[#666666] hover:text-[#333333]'
+              }`}
+            >
+              <Image size={20} />
+              Clientes
+            </button>
           </div>
         </div>
       </div>
@@ -91,6 +103,9 @@ export function AdminPage() {
         )}
         {activeTab === 'services' && (
           <ServicesCMS services={services} onSave={handleSaveServices} />
+        )}
+        {activeTab === 'clients' && (
+          <ClientesAdmin />
         )}
       </div>
     </div>
