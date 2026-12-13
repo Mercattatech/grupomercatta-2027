@@ -18,7 +18,6 @@ import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AnalyticsTracker } from './components/AnalyticsTracker';
-import { DebugLogger } from './components/DebugLogger';
 
 function HomePage() {
   return (
@@ -45,7 +44,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <AnalyticsTracker />
-      <DebugLogger />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route 
